@@ -227,7 +227,7 @@ void main() {
     final auth = FakeAuthRepository()..signUpIsOpen = true;
     await pumpSiteWorkApp(tester, auth: auth, api: FakeApi(), screenSize: const Size(1080, 4000));
 
-    await _tap(tester, find.text('Set up SiteWork (first admin)'));
+    await _tap(tester, find.text('Set up COLLET VENTURES (first admin)'));
     await tester.enterText(find.widgetWithText(TextFormField, 'Name'), 'Owner');
     await tester.enterText(find.widgetWithText(TextFormField, 'Mobile number'), '9876500099');
     await tester.enterText(find.widgetWithText(TextFormField, 'Password'), 'Owner@2026x');

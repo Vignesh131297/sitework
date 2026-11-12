@@ -10,6 +10,7 @@ import '../../../core/routing/app_routes.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/status_colors.dart';
 import '../../../core/utils/validators.dart';
+import '../../../core/widgets/brand_logo.dart';
 import '../../../core/widgets/inline_message.dart';
 import '../../system/presentation/server_status.dart';
 import '../data/auth_repository.dart';
@@ -161,13 +162,7 @@ class _BrandHeader extends StatelessWidget {
     final scheme = theme.colorScheme;
     return Column(
       children: [
-        DecoratedBox(
-          decoration: BoxDecoration(color: scheme.primary, borderRadius: BorderRadius.circular(AppRadius.lg)),
-          child: Padding(
-            padding: const EdgeInsets.all(AppSpacing.md),
-            child: Icon(Icons.construction, size: 40, color: scheme.onPrimary),
-          ),
-        ),
+        const BrandLogo(),
         const SizedBox(height: AppSpacing.lg),
         Text(l10n.appTitle, style: theme.textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w700)),
         const SizedBox(height: AppSpacing.xs),

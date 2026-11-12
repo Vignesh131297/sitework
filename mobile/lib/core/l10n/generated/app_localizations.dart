@@ -94,7 +94,7 @@ abstract class AppLocalizations {
   /// No description provided for @appTitle.
   ///
   /// In en, this message translates to:
-  /// **'SiteWork'**
+  /// **'COLLET VENTURES'**
   String get appTitle;
 
   /// No description provided for @appTagline.
@@ -4174,13 +4174,13 @@ abstract class AppLocalizations {
   /// No description provided for @signUpLink.
   ///
   /// In en, this message translates to:
-  /// **'Set up SiteWork (first admin)'**
+  /// **'Set up COLLET VENTURES (first admin)'**
   String get signUpLink;
 
   /// No description provided for @signUpTitle.
   ///
   /// In en, this message translates to:
-  /// **'Set up SiteWork'**
+  /// **'Set up COLLET VENTURES'**
   String get signUpTitle;
 
   /// No description provided for @signUpIntro.

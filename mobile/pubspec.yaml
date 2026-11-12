@@ -40,5 +40,7 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  assets:
+    - assets/branding/logo.png
   # Generates AppLocalizations from lib/core/l10n/*.arb (see l10n.yaml).
   generate: true

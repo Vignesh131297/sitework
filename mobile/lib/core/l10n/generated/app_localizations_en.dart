@@ -10,7 +10,7 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get appTitle => 'SiteWork';
+  String get appTitle => 'COLLET VENTURES';
 
   @override
   String get appTagline => 'Site work, tracked on time.';
@@ -2296,10 +2296,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navStock => 'Stock';
 
   @override
-  String get signUpLink => 'Set up SiteWork (first admin)';
+  String get signUpLink => 'Set up COLLET VENTURES (first admin)';
 
   @override
-  String get signUpTitle => 'Set up SiteWork';
+  String get signUpTitle => 'Set up COLLET VENTURES';
 
   @override
   String get signUpIntro =>

@@ -1,6 +1,6 @@
 {
   "@@locale": "en",
-  "appTitle": "SiteWork",
+  "appTitle": "COLLET VENTURES",
   "appTagline": "Site work, tracked on time.",
   "commonOk": "OK",
   "commonCancel": "Cancel",
@@ -1464,8 +1464,8 @@
   "roleGodownManager": "Godown manager",
   "navRequests": "Requests",
   "navStock": "Stock",
-  "signUpLink": "Set up SiteWork (first admin)",
-  "signUpTitle": "Set up SiteWork",
+  "signUpLink": "Set up COLLET VENTURES (first admin)",
+  "signUpTitle": "Set up COLLET VENTURES",
   "signUpIntro": "Create the first admin account. After this, admins add everyone else (engineers, staff, godown managers and other admins) from People.",
   "signUpSubmit": "Create admin account",
   "godownManagersTitle": "Godown managers",
