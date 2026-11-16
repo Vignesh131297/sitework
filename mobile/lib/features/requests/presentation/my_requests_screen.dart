@@ -55,11 +55,7 @@ class MyRequestsScreen extends ConsumerWidget {
               ],
             ),
           ),
-          floatingActionButton: FloatingActionButton.extended(
-            onPressed: () => context.push(AppRoutes.leaveNew(ref.read(areaPathProvider))),
-            icon: const Icon(Icons.event_busy_outlined),
-            label: Text(l10n.leaveNewTitle),
-          ),
+          floatingActionButton: const _EngineerAskButton(),
           body: const TabBarView(children: [_LeaveList(), _RepairList()]),
         ),
       );
@@ -89,6 +85,35 @@ class MyRequestsScreen extends ConsumerWidget {
         ),
         body: const TabBarView(children: [_LeaveList(), _MoneyFoodList(), _MaterialList(), _RepairList()]),
       ),
+    );
+  }
+}
+
+/// The engineer's button follows the open tab: leave on Leave, repair money on
+/// Bike repair.
+class _EngineerAskButton extends ConsumerWidget {
+  const _EngineerAskButton();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final controller = DefaultTabController.of(context);
+    return ListenableBuilder(
+      listenable: controller,
+      builder: (context, _) {
+        final area = ref.read(areaPathProvider);
+        return controller.index == 1
+            ? FloatingActionButton.extended(
+                onPressed: () => context.push(AppRoutes.repairRequestNew(area)),
+                icon: const Icon(Icons.build_outlined),
+                label: Text(l10n.repairAsk),
+              )
+            : FloatingActionButton.extended(
+                onPressed: () => context.push(AppRoutes.leaveNew(area)),
+                icon: const Icon(Icons.event_busy_outlined),
+                label: Text(l10n.leaveNewTitle),
+              );
+      },
     );
   }
 }

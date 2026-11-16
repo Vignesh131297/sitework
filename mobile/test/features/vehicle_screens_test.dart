@@ -175,6 +175,22 @@ void main() {
     expect(find.text('${_pending['code']} sent for approval.'), findsOneWidget);
   });
 
+  testWidgets("an engineer's My requests button follows the tab: leave, then repair money", (tester) async {
+    await _open(tester, signedInEngineer(), '/engineer/my-requests');
+    expect(find.widgetWithText(FloatingActionButton, 'Ask for leave'), findsOneWidget);
+
+    await _tap(tester, find.widgetWithText(Tab, 'Bike repair'));
+    expect(find.widgetWithText(FloatingActionButton, 'Ask for leave'), findsNothing);
+    await _tap(tester, find.widgetWithText(FloatingActionButton, 'Ask for repair money'));
+    expect(find.widgetWithText(FilledButton, 'Send for approval'), findsOneWidget);
+
+    // Back on the list, the Leave tab brings the leave button back.
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await _tap(tester, find.widgetWithText(Tab, 'Leave'));
+    expect(find.widgetWithText(FloatingActionButton, 'Ask for leave'), findsOneWidget);
+  });
+
   testWidgets('an admin approves repair money with a note', (tester) async {
     final api = await _open(tester, signedInAdmin(), '/admin/vehicle-repairs/${_pending['id']}');
     expect(find.text('₹850 for repair'), findsOneWidget);
