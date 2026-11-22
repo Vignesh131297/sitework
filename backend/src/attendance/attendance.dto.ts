@@ -1,5 +1,6 @@
 import {
   IsEnum,
+  IsIn,
   IsISO8601,
   IsOptional,
   IsString,
@@ -78,4 +79,25 @@ export class MarkAttendanceDto {
   @IsString()
   @Length(3, 500)
   note: string;
+}
+
+/** What an engineer can record for local labour (no app) on their site. */
+export const LOCAL_ATTENDANCE_STATUSES = [
+  'PRESENT',
+  'HALF_DAY',
+  'ABSENT',
+] as const;
+
+/** An engineer records a day for local labour, who have no app to check in. */
+export class MarkLocalAttendanceDto {
+  @Matches(UUID_PATTERN, { message: 'staffId must be an id' })
+  staffId: string;
+
+  @Matches(DATE_PATTERN, { message: 'date must be YYYY-MM-DD' })
+  date: string;
+
+  @IsIn(LOCAL_ATTENDANCE_STATUSES, {
+    message: 'Choose present, half day or absent.',
+  })
+  status: (typeof LOCAL_ATTENDANCE_STATUSES)[number];
 }

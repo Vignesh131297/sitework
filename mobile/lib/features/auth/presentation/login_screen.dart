@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/config/app_config.dart';
+import '../../../core/l10n/app_language.dart';
 import '../../../core/l10n/generated/app_localizations.dart';
 import '../../../core/network/app_exception.dart';
 import '../../../core/network/error_messages.dart';
@@ -81,7 +82,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       const _BrandHeader(),
-                      const SizedBox(height: AppSpacing.xxl),
+                      const SizedBox(height: AppSpacing.xl),
+                      // Before signing in, so workers can read the rest.
+                      const LanguagePicker(),
+                      const SizedBox(height: AppSpacing.xl),
                       if (sessionEnded && _error == null) ...[
                         InlineMessage(message: l10n.loginSessionEnded, tone: StatusTone.info),
                         const SizedBox(height: AppSpacing.lg),

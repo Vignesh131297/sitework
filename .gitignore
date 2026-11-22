@@ -8,3 +8,6 @@ Thumbs.db
 .idea/
 
 # backend/ and mobile/ have their own .gitignore files.
+
+# Local run logs
+*.log

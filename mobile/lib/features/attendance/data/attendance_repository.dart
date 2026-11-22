@@ -16,6 +16,18 @@ class AttendanceRepository {
   Future<AttendanceRecord> checkOut(Map<String, Object> location) =>
       _api.post('/attendance/check-out', body: location, decode: _record);
 
+  /// Engineers: a day for local labour (no app) on their site. Marking again
+  /// changes it.
+  Future<AttendanceRecord> markLocal({
+    required String staffId,
+    required String date,
+    required AttendanceStatus status,
+  }) => _api.put(
+    '/attendance/local',
+    body: {'staffId': staffId, 'date': date, 'status': status.apiValue},
+    decode: _record,
+  );
+
   /// Staff get their own days; engineers their sites'; admins everyone's.
   Future<PageResult<AttendanceRecord>> list({
     required int page,

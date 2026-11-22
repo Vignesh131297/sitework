@@ -99,6 +99,7 @@ class StaffRequest {
     required this.code,
     required this.kind,
     required this.staff,
+    this.askedBy,
     required this.site,
     required this.amount,
     required this.forDate,
@@ -118,6 +119,7 @@ class StaffRequest {
     code: json['code'] as String,
     kind: _enum(StaffRequestKind.values, json['kind'], (k) => k.apiValue),
     staff: IdName.fromJson(json['staff'] as Map<String, dynamic>),
+    askedBy: _idNameOrNull(json['askedBy']),
     site: IdName.fromJson(json['site'] as Map<String, dynamic>),
     amount: json['amount'] as String?,
     forDate: json['forDate'] as String?,
@@ -138,6 +140,9 @@ class StaffRequest {
   final String code;
   final StaffRequestKind kind;
   final IdName staff;
+
+  /// The engineer who asked for [staff], when it wasn't them.
+  final IdName? askedBy;
   final IdName site;
 
   /// Money: rupees as a decimal string ("1500.00").

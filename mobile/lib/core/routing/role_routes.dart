@@ -231,14 +231,23 @@ List<RouteBase> _requestDetailRoutes(String area) => [
   ),
 ];
 
-/// The caller's own requests, and the leave and repair money forms (staff and engineers). Put
-/// before [_requestDetailRoutes] so "new" is not read as an id.
+/// The caller's own requests, and the leave, money and food, and repair money forms (staff and
+/// engineers). Put before [_requestDetailRoutes] so "new" is not read as an id.
 List<RouteBase> _myRequestRoutes(String area) => [
   GoRoute(
     path: AppRoutes.myRequests(area),
     builder: (context, state) => MyRequestsScreen(initialTab: MyRequestsTab.fromName(state.uri.queryParameters['tab'])),
   ),
   GoRoute(path: AppRoutes.leaveNew(area), builder: (context, state) => const LeaveFormScreen()),
+  GoRoute(
+    path: '$area/staff-requests/new',
+    builder: (context, state) => StaffRequestFormScreen(
+      kind: StaffRequestKind.values.firstWhere(
+        (kind) => kind.apiValue == state.uri.queryParameters['kind'],
+        orElse: () => StaffRequestKind.money,
+      ),
+    ),
+  ),
   GoRoute(path: AppRoutes.repairRequestNew(area), builder: (context, state) => const RepairRequestFormScreen()),
 ];
 
@@ -352,15 +361,6 @@ final List<RouteBase> staffRoutes = [
   GoRoute(path: AppRoutes.staffNotifications, builder: (context, state) => const NotificationsScreen()),
   // Their requests: leave, money and food, and material for their site. "new" before ":id".
   ..._myRequestRoutes(AppRoutes.staffArea),
-  GoRoute(
-    path: '${AppRoutes.staffArea}/staff-requests/new',
-    builder: (context, state) => StaffRequestFormScreen(
-      kind: StaffRequestKind.values.firstWhere(
-        (kind) => kind.apiValue == state.uri.queryParameters['kind'],
-        orElse: () => StaffRequestKind.money,
-      ),
-    ),
-  ),
   ..._requestDetailRoutes(AppRoutes.staffArea),
   GoRoute(
     path: '${AppRoutes.staffArea}/requests/new',

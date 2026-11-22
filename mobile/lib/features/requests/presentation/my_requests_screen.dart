@@ -31,7 +31,8 @@ enum MyRequestsTab {
 
 /// The caller's own requests. Staff: leave, money and food, material for their
 /// site, and repair money for their company vehicle, with "New request" to ask
-/// for any of them. Engineers: their leave and their repair money.
+/// for any of them. Engineers: their leave, the money and food they asked for
+/// (themselves or their site's labour), and their repair money.
 class MyRequestsScreen extends ConsumerWidget {
   const MyRequestsScreen({super.key, this.initialTab});
 
@@ -43,20 +44,27 @@ class MyRequestsScreen extends ConsumerWidget {
     final staff = ref.watch(sessionProvider).value?.role == UserRole.staff;
     if (!staff) {
       return DefaultTabController(
-        length: 2,
-        initialIndex: initialTab == MyRequestsTab.repair ? 1 : 0,
+        length: 3,
+        initialIndex: switch (initialTab) {
+          MyRequestsTab.money => 1,
+          MyRequestsTab.repair => 2,
+          _ => 0,
+        },
         child: Scaffold(
           appBar: AppBar(
             title: Text(l10n.requestsMyTitle),
             bottom: TabBar(
+              isScrollable: true,
+              tabAlignment: TabAlignment.start,
               tabs: [
                 Tab(text: l10n.requestsTabLeave),
+                Tab(text: l10n.requestsTabMoneyFood),
                 Tab(text: l10n.requestsTabRepair),
               ],
             ),
           ),
           floatingActionButton: const _EngineerAskButton(),
-          body: const TabBarView(children: [_LeaveList(), _RepairList()]),
+          body: const TabBarView(children: [_LeaveList(), _MoneyFoodList(mine: true), _RepairList()]),
         ),
       );
     }
@@ -89,8 +97,8 @@ class MyRequestsScreen extends ConsumerWidget {
   }
 }
 
-/// The engineer's button follows the open tab: leave on Leave, repair money on
-/// Bike repair.
+/// The engineer's button follows the open tab: leave on Leave, money or food on
+/// Money & food, repair money on Bike repair.
 class _EngineerAskButton extends ConsumerWidget {
   const _EngineerAskButton();
 
@@ -102,20 +110,60 @@ class _EngineerAskButton extends ConsumerWidget {
       listenable: controller,
       builder: (context, _) {
         final area = ref.read(areaPathProvider);
-        return controller.index == 1
-            ? FloatingActionButton.extended(
-                onPressed: () => context.push(AppRoutes.repairRequestNew(area)),
-                icon: const Icon(Icons.build_outlined),
-                label: Text(l10n.repairAsk),
-              )
-            : FloatingActionButton.extended(
-                onPressed: () => context.push(AppRoutes.leaveNew(area)),
-                icon: const Icon(Icons.event_busy_outlined),
-                label: Text(l10n.leaveNewTitle),
-              );
+        return switch (controller.index) {
+          1 => FloatingActionButton.extended(
+            onPressed: () => showMoneyFoodSheet(context, area),
+            icon: const Icon(Icons.add),
+            label: Text(l10n.requestsNew),
+          ),
+          2 => FloatingActionButton.extended(
+            onPressed: () => context.push(AppRoutes.repairRequestNew(area)),
+            icon: const Icon(Icons.build_outlined),
+            label: Text(l10n.repairAsk),
+          ),
+          _ => FloatingActionButton.extended(
+            onPressed: () => context.push(AppRoutes.leaveNew(area)),
+            icon: const Icon(Icons.event_busy_outlined),
+            label: Text(l10n.leaveNewTitle),
+          ),
+        };
       },
     );
   }
+}
+
+/// Money or food: opens the form for the chosen one (engineers).
+Future<void> showMoneyFoodSheet(BuildContext context, String area) {
+  final l10n = AppLocalizations.of(context);
+  void open(String path) {
+    Navigator.of(context).pop();
+    context.push(path);
+  }
+
+  return showModalBottomSheet<void>(
+    context: context,
+    showDragHandle: true,
+    builder: (context) => SafeArea(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          ListTile(
+            leading: const Icon(Icons.currency_rupee),
+            title: Text(l10n.requestKindMoney),
+            subtitle: Text(l10n.requestKindMoneyHintEngineer),
+            onTap: () => open(AppRoutes.staffRequestNew(area, StaffRequestKind.money)),
+          ),
+          ListTile(
+            leading: const Icon(Icons.restaurant_outlined),
+            title: Text(l10n.requestKindFood),
+            subtitle: Text(l10n.requestKindFoodHintEngineer),
+            onTap: () => open(AppRoutes.staffRequestNew(area, StaffRequestKind.food)),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+        ],
+      ),
+    ),
+  );
 }
 
 /// Leave, money, food, material or bike repair: opens the form for the chosen one.
@@ -195,7 +243,10 @@ class _LeaveList extends ConsumerWidget {
 }
 
 class _MoneyFoodList extends ConsumerWidget {
-  const _MoneyFoodList();
+  const _MoneyFoodList({this.mine = false});
+
+  /// Engineers: only what they asked for, or what is for them.
+  final bool mine;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -204,7 +255,7 @@ class _MoneyFoodList extends ConsumerWidget {
     final repository = ref.watch(requestsRepositoryProvider);
     return PagedListView(
       key: ValueKey('my-staff-requests-$revision'),
-      fetch: (page) => repository.staffRequests(page: page),
+      fetch: (page) => repository.staffRequests(page: page, mine: mine),
       itemBuilder: (context, request) => StaffRequestTile(request: request),
       empty: EmptyList(icon: Icons.receipt_long_outlined, message: l10n.staffRequestsEmpty),
     );

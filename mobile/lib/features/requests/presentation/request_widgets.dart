@@ -100,7 +100,12 @@ class StaffRequestTile extends ConsumerWidget {
             children: [
               if (r.note case final note?) Text(note, maxLines: 1, overflow: TextOverflow.ellipsis),
               Text(
-                [r.code, r.site.name, formatShortDate(r.createdAt.toLocal())].join(' · '),
+                [
+                  r.code,
+                  r.site.name,
+                  if (r.askedBy case final askedBy?) l10n.staffRequestAskedBy(askedBy.name),
+                  formatShortDate(r.createdAt.toLocal()),
+                ].join(' · '),
                 style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
               ),
               const SizedBox(height: AppSpacing.xs),

@@ -65,6 +65,7 @@ _SiteStaffMember _$SiteStaffMemberFromJson(Map<String, dynamic> json) => _SiteSt
   phone: json['phone'] as String,
   designation: $enumDecodeNullable(_$DesignationEnumMap, json['designation']),
   engineer: IdName.fromJson(json['engineer'] as Map<String, dynamic>),
+  appAccess: json['appAccess'] as bool? ?? true,
 );
 
 Map<String, dynamic> _$SiteStaffMemberToJson(_SiteStaffMember instance) => <String, dynamic>{
@@ -73,6 +74,7 @@ Map<String, dynamic> _$SiteStaffMemberToJson(_SiteStaffMember instance) => <Stri
   'phone': instance.phone,
   'designation': _$DesignationEnumMap[instance.designation],
   'engineer': instance.engineer,
+  'appAccess': instance.appAccess,
 };
 
 const _$DesignationEnumMap = {

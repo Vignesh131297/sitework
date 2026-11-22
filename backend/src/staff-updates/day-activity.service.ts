@@ -39,6 +39,8 @@ export interface StaffDay {
     name: string;
     phone: string;
     designation: Designation | null;
+    /** False for local labour: the engineer marks their day; no photo updates. */
+    appAccess: boolean;
   };
   site: { id: string; name: string };
   engineer: { id: string; name: string };
@@ -108,7 +110,13 @@ export class DayActivityService {
       where: { ...where, staff: { isActive: true } },
       select: {
         staff: {
-          select: { id: true, name: true, phone: true, designation: true },
+          select: {
+            id: true,
+            name: true,
+            phone: true,
+            designation: true,
+            appAccess: true,
+          },
         },
         site: { select: { id: true, name: true } },
         engineer: { select: { id: true, name: true } },
@@ -175,8 +183,10 @@ export class DayActivityService {
           const checkedInInTime = record?.checkInAt
             ? record.checkInAt <= window.closesAt
             : false;
+          // Local labour has no app, so owes no photo updates.
           const expected =
             isWorkingDay &&
+            assignment.staff.appAccess &&
             !absent &&
             (!settings.updates.requireCheckIn ||
               checkedInInTime ||

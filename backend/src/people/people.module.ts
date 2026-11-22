@@ -4,6 +4,7 @@ import {
   AdminsController,
   EngineersController,
   GodownManagersController,
+  LocalStaffController,
   StaffController,
 } from './people.controller.js';
 import { PeopleService } from './people.service.js';
@@ -13,6 +14,7 @@ import { PeopleService } from './people.service.js';
   controllers: [
     EngineersController,
     StaffController,
+    LocalStaffController,
     GodownManagersController,
     AdminsController,
   ],

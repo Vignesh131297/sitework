@@ -62,6 +62,20 @@ export class CreateStaffDto extends CreatePersonDto {
   engineerId?: string;
 }
 
+/** Local labour an engineer adds to their site: no app sign-in. */
+export class CreateLocalStaffDto {
+  @IsString()
+  @Length(2, 120)
+  name: string;
+
+  @IsString()
+  @Length(6, 20)
+  phone: string;
+
+  @IsEnum(Designation)
+  designation: Designation;
+}
+
 export class CreateGodownManagerDto extends CreatePersonDto {
   /** The godowns they run. */
   @IsOptional()

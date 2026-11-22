@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { HttpStatus, Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import type { AuthUser } from '../auth/auth-user.js';
 import { passwordLocked } from '../auth/auth.errors.js';
@@ -7,6 +7,7 @@ import { isPasswordLocked } from '../auth/password-lock.js';
 import { generateTemporaryPassword } from '../auth/password-rules.js';
 import { staffScope } from '../common/access/access-scope.js';
 import { AuditService } from '../common/audit/audit.service.js';
+import { AppException } from '../common/errors/app.exception.js';
 import { ErrorCode } from '../common/errors/error-codes.js';
 import {
   badRequest,
@@ -33,6 +34,7 @@ import type {
   CreateAdminDto,
   CreateEngineerDto,
   CreateGodownManagerDto,
+  CreateLocalStaffDto,
   CreateStaffDto,
   PeopleQueryDto,
   UpdateAdminDto,
@@ -65,6 +67,8 @@ export interface PersonSummary {
   designation: Designation | null;
   joiningDate: string | null;
   isActive: boolean;
+  /** False for local labour added by an engineer: no sign-in, no photo updates. */
+  appAccess: boolean;
   lastLoginAt: string | null;
   /** Engineers: their sites. */
   sites: { id: string; code: string; name: string }[];
@@ -108,6 +112,7 @@ const PERSON_SELECT = {
   designation: true,
   joiningDate: true,
   isActive: true,
+  appAccess: true,
   lastLoginAt: true,
   mustChangePassword: true,
   engineerAssignments: {
@@ -307,6 +312,95 @@ export class PeopleService {
       person: await this.get(actor, 'STAFF', created.id),
       temporaryPassword: created.temporaryPassword,
     };
+  }
+
+  /**
+   * Local labour an engineer takes on for their site: a staff member with no
+   * app sign-in, assigned to the site with that engineer responsible. The
+   * engineer marks their day; an admin's password reset gives them the app.
+   */
+  async createLocalStaff(
+    actor: AuthUser,
+    siteId: string,
+    dto: CreateLocalStaffDto,
+  ): Promise<PersonDetail> {
+    await this.requireEngineerOnSite(actor, siteId);
+    const created = await this.createUser(
+      actor,
+      'STAFF',
+      { name: dto.name, phone: dto.phone },
+      {
+        designation: dto.designation,
+        appAccess: false,
+        mustChangePassword: false,
+      },
+    );
+    try {
+      await this.assignments.assignStaff(
+        actor.id,
+        created.id,
+        siteId,
+        actor.id,
+      );
+    } catch (error) {
+      // The site closed in between: don't leave someone unassigned behind.
+      await this.prisma.user.delete({ where: { id: created.id } });
+      throw error;
+    }
+    return this.get(actor, 'STAFF', created.id);
+  }
+
+  /** The engineer lets local labour go: off the site and switched off. */
+  async removeLocalStaff(
+    actor: AuthUser,
+    siteId: string,
+    staffId: string,
+  ): Promise<void> {
+    await this.requireEngineerOnSite(actor, siteId);
+    const staff = await this.prisma.user.findFirst({
+      where: {
+        id: staffId,
+        role: 'STAFF',
+        staffAssignment: { siteId },
+      },
+      select: { appAccess: true },
+    });
+    if (!staff) throw notFound('staff member');
+    if (staff.appAccess) {
+      throw new AppException(
+        ErrorCode.FORBIDDEN,
+        'Only an admin can remove staff who use the app.',
+        HttpStatus.FORBIDDEN,
+      );
+    }
+    await this.prisma.$transaction(async (tx) => {
+      await this.assignments.unassignStaff(actor.id, staffId, tx);
+      await this.vehicles.releaseHolder(actor.id, staffId, tx);
+      await tx.user.update({
+        where: { id: staffId },
+        data: { isActive: false },
+      });
+      await this.audit.record(
+        {
+          actorId: actor.id,
+          action: 'user.deactivated',
+          entityType: 'User',
+          entityId: staffId,
+        },
+        tx,
+      );
+    });
+  }
+
+  private async requireEngineerOnSite(
+    actor: AuthUser,
+    siteId: string,
+  ): Promise<void> {
+    const onSite = await this.prisma.engineerAssignment.findUnique({
+      where: { siteId_engineerId: { siteId, engineerId: actor.id } },
+      select: { siteId: true },
+    });
+    if (!onSite) throw notFound('site');
   }
 
   /** A godown manager, with the godowns they run. */
@@ -595,6 +689,7 @@ function toSummary(row: PersonRow): PersonSummary {
     designation: row.designation,
     joiningDate: row.joiningDate ? fromDbDate(row.joiningDate) : null,
     isActive: row.isActive,
+    appAccess: row.appAccess,
     lastLoginAt: row.lastLoginAt?.toISOString() ?? null,
     sites: row.engineerAssignments.map((a) => a.site),
     staffCount: row._count.supervisedStaff,

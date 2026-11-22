@@ -2080,5 +2080,51 @@
   "personVehicle": "Company vehicle",
   "personNoVehicle": "No company vehicle",
   "personGiveVehicle": "Give a vehicle",
-  "approvalsSubtitleAdmin": "Leave, money, food and bike repair to approve"
+  "approvalsSubtitleAdmin": "Leave, money, food and bike repair to approve",
+  "languageTitle": "Language",
+  "localStaffAdd": "Add local labour",
+  "localStaffAddHint": "For workers without the app. You mark their attendance here.",
+  "localStaffAdded": "{name} added to the site.",
+  "@localStaffAdded": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "localStaffNoApp": "No app",
+  "localStaffRemove": "Remove from site",
+  "localStaffRemoveTitle": "Remove {name}?",
+  "@localStaffRemoveTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "localStaffRemoveMessage": "They will no longer be on this site.",
+  "localStaffRemoved": "{name} removed from the site.",
+  "@localStaffRemoved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "localStaffMarkedBy": "No app: the engineer marks attendance.",
+  "attendanceMark": "Mark attendance",
+  "attendanceSaved": "Attendance saved.",
+  "staffRequestFor": "For",
+  "staffRequestForMe": "Myself",
+  "staffRequestSite": "Site",
+  "staffRequestAskedBy": "Asked by {name}",
+  "@staffRequestAskedBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "requestKindMoneyHintEngineer": "An advance for you or a worker on your site",
+  "requestKindFoodHintEngineer": "A meal for you or a worker on your site"
 }

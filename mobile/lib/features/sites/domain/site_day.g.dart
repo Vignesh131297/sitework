@@ -11,6 +11,7 @@ _BoardStaff _$BoardStaffFromJson(Map<String, dynamic> json) => _BoardStaff(
   name: json['name'] as String,
   phone: json['phone'] as String,
   designation: $enumDecodeNullable(_$DesignationEnumMap, json['designation']),
+  appAccess: json['appAccess'] as bool? ?? true,
 );
 
 Map<String, dynamic> _$BoardStaffToJson(_BoardStaff instance) => <String, dynamic>{
@@ -18,6 +19,7 @@ Map<String, dynamic> _$BoardStaffToJson(_BoardStaff instance) => <String, dynami
   'name': instance.name,
   'phone': instance.phone,
   'designation': _$DesignationEnumMap[instance.designation],
+  'appAccess': instance.appAccess,
 };
 
 const _$DesignationEnumMap = {

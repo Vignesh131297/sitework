@@ -7,6 +7,7 @@ import {
   Param,
   Patch,
   Post,
+  Put,
   Query,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
@@ -19,6 +20,7 @@ import {
   AttendanceQueryDto,
   CorrectAttendanceDto,
   MarkAttendanceDto,
+  MarkLocalAttendanceDto,
 } from './attendance.dto.js';
 import {
   AttendanceService,
@@ -58,6 +60,16 @@ export class AttendanceController {
     @Query() query: AttendanceQueryDto,
   ): Promise<Paginated<AttendanceView>> {
     return this.attendance.list(user, query);
+  }
+
+  /** Local labour (no app) on the engineer's site: present, half day or absent. */
+  @Roles('ADMIN', 'ENGINEER')
+  @Put('local')
+  markLocal(
+    @CurrentUser() user: AuthUser,
+    @Body() dto: MarkLocalAttendanceDto,
+  ): Promise<AttendanceView> {
+    return this.attendance.markLocal(user, dto);
   }
 
   @Roles('ADMIN')

@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/l10n/app_language.dart';
 import '../../../core/l10n/generated/app_localizations.dart';
 import '../../../core/network/app_exception.dart';
 import '../../../core/network/error_messages.dart';
@@ -61,6 +62,8 @@ class ProfileScreen extends ConsumerWidget {
             ),
             const SizedBox(height: AppSpacing.lg),
             const _ProfileDetails(),
+            const SizedBox(height: AppSpacing.xl),
+            const LanguagePicker(),
             const SizedBox(height: AppSpacing.xl),
             OutlinedButton.icon(
               onPressed: () => context.push(AppRoutes.changePassword),

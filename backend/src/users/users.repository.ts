@@ -12,6 +12,7 @@ export const AUTH_USER_SELECT = {
   email: true,
   passwordHash: true,
   isActive: true,
+  appAccess: true,
   mustChangePassword: true,
   failedLoginCount: true,
   lockedUntil: true,

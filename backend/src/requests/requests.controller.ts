@@ -101,8 +101,9 @@ export class LeaveRequestsController {
 }
 
 /**
- * Money (advance) and food requests. Staff ask for themselves; an engineer on
- * their site or an admin decides.
+ * Money (advance) and food requests. Staff ask for themselves, and an engineer
+ * on their site or an admin decides. Engineers also ask, for themselves or for
+ * local labour on their site; an admin decides those.
  */
 @ApiTags('staff-requests')
 @ApiBearerAuth()
@@ -110,7 +111,7 @@ export class LeaveRequestsController {
 export class StaffRequestsController {
   constructor(private readonly requests: StaffRequestsService) {}
 
-  @Roles('STAFF')
+  @Roles('STAFF', 'ENGINEER')
   @Post()
   create(
     @CurrentUser() user: AuthUser,
@@ -159,7 +160,7 @@ export class StaffRequestsController {
     return this.requests.reject(user, id, dto.reason);
   }
 
-  @Roles('STAFF')
+  @Roles('STAFF', 'ENGINEER')
   @Post(':id/cancel')
   @HttpCode(HttpStatus.OK)
   cancel(

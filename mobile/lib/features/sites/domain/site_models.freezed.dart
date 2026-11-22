@@ -626,7 +626,8 @@ as String?,
 /// @nodoc
 mixin _$SiteStaffMember {
 
- String get id; String get name; String get phone; Designation? get designation; IdName get engineer;
+ String get id; String get name; String get phone; Designation? get designation; IdName get engineer;/// False for local labour an engineer added: no app sign-in.
+ bool get appAccess;
 /// Create a copy of SiteStaffMember
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -640,20 +641,20 @@ $SiteStaffMemberCopyWith<SiteStaffMember> get copyWith => _$SiteStaffMemberCopyW
 @override
 bool operator ==(Object other) {
   final _this = this as SiteStaffMember;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SiteStaffMember&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.phone, _this.phone) || other.phone == _this.phone)&&(identical(other.designation, _this.designation) || other.designation == _this.designation)&&(identical(other.engineer, _this.engineer) || other.engineer == _this.engineer));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is SiteStaffMember&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.phone, _this.phone) || other.phone == _this.phone)&&(identical(other.designation, _this.designation) || other.designation == _this.designation)&&(identical(other.engineer, _this.engineer) || other.engineer == _this.engineer)&&(identical(other.appAccess, _this.appAccess) || other.appAccess == _this.appAccess));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as SiteStaffMember;
-  return Object.hash(runtimeType,_this.id,_this.name,_this.phone,_this.designation,_this.engineer);
+  return Object.hash(runtimeType,_this.id,_this.name,_this.phone,_this.designation,_this.engineer,_this.appAccess);
 }
 
 @override
 String toString() {
   final _this = this as SiteStaffMember;
-  return 'SiteStaffMember(id: ${_this.id}, name: ${_this.name}, phone: ${_this.phone}, designation: ${_this.designation}, engineer: ${_this.engineer})';
+  return 'SiteStaffMember(id: ${_this.id}, name: ${_this.name}, phone: ${_this.phone}, designation: ${_this.designation}, engineer: ${_this.engineer}, appAccess: ${_this.appAccess})';
 }
 
 
@@ -664,7 +665,7 @@ abstract mixin class $SiteStaffMemberCopyWith<$Res>  {
   factory $SiteStaffMemberCopyWith(SiteStaffMember value, $Res Function(SiteStaffMember) _then) = _$SiteStaffMemberCopyWithImpl;
 @useResult
 $Res call({
- String id, String name, String phone, Designation? designation, IdName engineer
+ String id, String name, String phone, Designation? designation, IdName engineer, bool appAccess
 });
 
 
@@ -681,14 +682,15 @@ class _$SiteStaffMemberCopyWithImpl<$Res>
 
 /// Create a copy of SiteStaffMember
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? name = null,Object? phone = null,Object? designation = freezed,Object? engineer = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? name = null,Object? phone = null,Object? designation = freezed,Object? engineer = null,Object? appAccess = null,}) {
   return _then(SiteStaffMember(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,phone: null == phone ? _self.phone : phone // ignore: cast_nullable_to_non_nullable
 as String,designation: freezed == designation ? _self.designation : designation // ignore: cast_nullable_to_non_nullable
 as Designation?,engineer: null == engineer ? _self.engineer : engineer // ignore: cast_nullable_to_non_nullable
-as IdName,
+as IdName,appAccess: null == appAccess ? _self.appAccess : appAccess // ignore: cast_nullable_to_non_nullable
+as bool,
   ));
 }
 /// Create a copy of SiteStaffMember
@@ -782,10 +784,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String name,  String phone,  Designation? designation,  IdName engineer)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String name,  String phone,  Designation? designation,  IdName engineer,  bool appAccess)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _SiteStaffMember() when $default != null:
-return $default(_that.id,_that.name,_that.phone,_that.designation,_that.engineer);case _:
+return $default(_that.id,_that.name,_that.phone,_that.designation,_that.engineer,_that.appAccess);case _:
   return orElse();
 
 }
@@ -803,10 +805,10 @@ return $default(_that.id,_that.name,_that.phone,_that.designation,_that.engineer
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String name,  String phone,  Designation? designation,  IdName engineer)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String name,  String phone,  Designation? designation,  IdName engineer,  bool appAccess)  $default,) {final _that = this;
 switch (_that) {
 case _SiteStaffMember():
-return $default(_that.id,_that.name,_that.phone,_that.designation,_that.engineer);case _:
+return $default(_that.id,_that.name,_that.phone,_that.designation,_that.engineer,_that.appAccess);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -823,10 +825,10 @@ return $default(_that.id,_that.name,_that.phone,_that.designation,_that.engineer
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String name,  String phone,  Designation? designation,  IdName engineer)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String name,  String phone,  Designation? designation,  IdName engineer,  bool appAccess)?  $default,) {final _that = this;
 switch (_that) {
 case _SiteStaffMember() when $default != null:
-return $default(_that.id,_that.name,_that.phone,_that.designation,_that.engineer);case _:
+return $default(_that.id,_that.name,_that.phone,_that.designation,_that.engineer,_that.appAccess);case _:
   return null;
 
 }
@@ -838,7 +840,7 @@ return $default(_that.id,_that.name,_that.phone,_that.designation,_that.engineer
 @JsonSerializable()
 
 class _SiteStaffMember implements SiteStaffMember {
-  const _SiteStaffMember({required this.id, required this.name, required this.phone, this.designation, required this.engineer});
+  const _SiteStaffMember({required this.id, required this.name, required this.phone, this.designation, required this.engineer, this.appAccess = true});
   factory _SiteStaffMember.fromJson(Map<String, dynamic> json) => _$SiteStaffMemberFromJson(json);
 
 @override final  String id;
@@ -846,6 +848,8 @@ class _SiteStaffMember implements SiteStaffMember {
 @override final  String phone;
 @override final  Designation? designation;
 @override final  IdName engineer;
+/// False for local labour an engineer added: no app sign-in.
+@override@JsonKey() final  bool appAccess;
 
 /// Create a copy of SiteStaffMember
 /// with the given fields replaced by the non-null parameter values.
@@ -860,18 +864,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SiteStaffMember&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.phone, phone) || other.phone == phone)&&(identical(other.designation, designation) || other.designation == designation)&&(identical(other.engineer, engineer) || other.engineer == engineer));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SiteStaffMember&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.phone, phone) || other.phone == phone)&&(identical(other.designation, designation) || other.designation == designation)&&(identical(other.engineer, engineer) || other.engineer == engineer)&&(identical(other.appAccess, appAccess) || other.appAccess == appAccess));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,name,phone,designation,engineer);
+    return Object.hash(runtimeType,id,name,phone,designation,engineer,appAccess);
 }
 
 @override
 String toString() {
-    return 'SiteStaffMember(id: $id, name: $name, phone: $phone, designation: $designation, engineer: $engineer)';
+    return 'SiteStaffMember(id: $id, name: $name, phone: $phone, designation: $designation, engineer: $engineer, appAccess: $appAccess)';
 }
 
 
@@ -882,7 +886,7 @@ abstract mixin class _$SiteStaffMemberCopyWith<$Res> implements $SiteStaffMember
   factory _$SiteStaffMemberCopyWith(_SiteStaffMember value, $Res Function(_SiteStaffMember) _then) = __$SiteStaffMemberCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String name, String phone, Designation? designation, IdName engineer
+ String id, String name, String phone, Designation? designation, IdName engineer, bool appAccess
 });
 
 
@@ -899,14 +903,15 @@ class __$SiteStaffMemberCopyWithImpl<$Res>
 
 /// Create a copy of SiteStaffMember
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? name = null,Object? phone = null,Object? designation = freezed,Object? engineer = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? name = null,Object? phone = null,Object? designation = freezed,Object? engineer = null,Object? appAccess = null,}) {
   return _then(_SiteStaffMember(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,phone: null == phone ? _self.phone : phone // ignore: cast_nullable_to_non_nullable
 as String,designation: freezed == designation ? _self.designation : designation // ignore: cast_nullable_to_non_nullable
 as Designation?,engineer: null == engineer ? _self.engineer : engineer // ignore: cast_nullable_to_non_nullable
-as IdName,
+as IdName,appAccess: null == appAccess ? _self.appAccess : appAccess // ignore: cast_nullable_to_non_nullable
+as bool,
   ));
 }
 

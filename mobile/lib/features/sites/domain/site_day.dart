@@ -14,6 +14,9 @@ abstract class BoardStaff with _$BoardStaff {
     required String name,
     required String phone,
     Designation? designation,
+
+    /// False for local labour: no app, so the engineer marks their day.
+    @Default(true) bool appAccess,
   }) = _BoardStaff;
 
   factory BoardStaff.fromJson(Map<String, dynamic> json) => _$BoardStaffFromJson(json);

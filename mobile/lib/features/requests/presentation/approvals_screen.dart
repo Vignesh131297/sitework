@@ -15,6 +15,7 @@ import '../../auth/presentation/session_controller.dart';
 import '../../vehicles/data/vehicles_repository.dart';
 import '../../vehicles/presentation/vehicle_widgets.dart';
 import '../data/requests_repository.dart';
+import 'my_requests_screen.dart';
 import 'request_widgets.dart';
 
 /// Leave and staff money and food requests for admins and engineers to decide,
@@ -36,7 +37,7 @@ class ApprovalsScreen extends ConsumerWidget {
         appBar: AppBar(
           title: Text(l10n.approvalsTitle),
           actions: [
-            // Engineers ask for their own leave here too.
+            // Engineers see and ask for their own leave and requests here too.
             if (engineer)
               IconButton(
                 tooltip: l10n.myLeaveTitle,
@@ -52,8 +53,31 @@ class ApprovalsScreen extends ConsumerWidget {
             ],
           ),
         ),
+        // Engineers ask for money or food (theirs, or their site's labour) on that tab.
+        floatingActionButton: engineer ? const _MoneyFoodButton() : null,
         body: TabBarView(children: [const _Leave(), const _MoneyFood(), if (admin) const _Repair()]),
       ),
+    );
+  }
+}
+
+/// Shown on the Money & food tab only.
+class _MoneyFoodButton extends ConsumerWidget {
+  const _MoneyFoodButton();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final controller = DefaultTabController.of(context);
+    return ListenableBuilder(
+      listenable: controller,
+      builder: (context, _) => controller.index == 1
+          ? FloatingActionButton.extended(
+              onPressed: () => showMoneyFoodSheet(context, ref.read(areaPathProvider)),
+              icon: const Icon(Icons.add),
+              label: Text(l10n.requestsNew),
+            )
+          : const SizedBox.shrink(),
     );
   }
 }

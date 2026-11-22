@@ -140,7 +140,11 @@ class _StaffRequestBody extends ConsumerWidget {
             StatusChip(label: r.status.label(l10n), tone: r.status.tone),
           ],
         ),
-        DetailRow(icon: Icons.person_outline, label: l10n.requestAskedByLabel, value: r.staff.name),
+        if (r.askedBy case final askedBy?) ...[
+          DetailRow(icon: Icons.person_outline, label: l10n.staffRequestFor, value: r.staff.name),
+          DetailRow(icon: Icons.engineering_outlined, label: l10n.requestAskedByLabel, value: askedBy.name),
+        ] else
+          DetailRow(icon: Icons.person_outline, label: l10n.requestAskedByLabel, value: r.staff.name),
         DetailRow(icon: Icons.apartment_outlined, label: l10n.fieldSite, value: r.site.name),
         if (r.note case final note?) DetailRow(icon: Icons.notes_outlined, label: l10n.fieldNotes, value: note),
         DetailRow(icon: Icons.schedule_outlined, label: l10n.requestAskedOn, value: formatDateTime(r.createdAt)),

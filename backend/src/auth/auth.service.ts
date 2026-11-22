@@ -94,7 +94,9 @@ export class AuthService {
   ): Promise<AuthResult> {
     const now = new Date();
     const identifier = parseLoginIdentifier(identifierText);
-    const user = identifier ? await this.users.findForLogin(identifier) : null;
+    const found = identifier ? await this.users.findForLogin(identifier) : null;
+    // Local labour added by an engineer has no app sign-in.
+    const user = found?.appAccess ? found : null;
     if (!user) {
       // Same work as a real check, so response time doesn't reveal which accounts exist.
       await this.burnPasswordCheck(password);
@@ -279,6 +281,7 @@ export class AuthService {
     const user = identifier ? await this.users.findForLogin(identifier) : null;
     if (
       user?.isActive &&
+      user.appAccess &&
       user.email &&
       this.mail.enabled &&
       !isPasswordLocked(this.config, user)
@@ -374,6 +377,13 @@ export class AuthService {
     const passwordHash = await hashPassword(temporaryPassword);
     await this.prisma.$transaction(async (tx) => {
       await this.users.setPassword(targetUserId, passwordHash, true, tx);
+      // This is also how local labour gets the app: an admin gives them a password.
+      if (!target.appAccess) {
+        await tx.user.update({
+          where: { id: targetUserId },
+          data: { appAccess: true },
+        });
+      }
       await this.sessions.revokeAllForUser(targetUserId, { db: tx });
       await this.audit.record(
         {

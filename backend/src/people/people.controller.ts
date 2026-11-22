@@ -18,6 +18,7 @@ import {
   CreateAdminDto,
   CreateEngineerDto,
   CreateGodownManagerDto,
+  CreateLocalStaffDto,
   CreateStaffDto,
   PeopleQueryDto,
   SetStatusDto,
@@ -152,6 +153,35 @@ export class StaffController {
     @Param('id', ParseIdPipe) id: string,
   ): Promise<PersonDetail> {
     return this.people.unassignStaff(actor, id);
+  }
+}
+
+/**
+ * Local labour an engineer takes on for one of their sites: no app sign-in.
+ * Admins manage everyone else from /staff.
+ */
+@Roles('ENGINEER')
+@Controller('sites/:siteId/local-staff')
+export class LocalStaffController {
+  constructor(private readonly people: PeopleService) {}
+
+  @Post()
+  create(
+    @CurrentUser() actor: AuthUser,
+    @Param('siteId', ParseIdPipe) siteId: string,
+    @Body() dto: CreateLocalStaffDto,
+  ): Promise<PersonDetail> {
+    return this.people.createLocalStaff(actor, siteId, dto);
+  }
+
+  @Delete(':staffId')
+  async remove(
+    @CurrentUser() actor: AuthUser,
+    @Param('siteId', ParseIdPipe) siteId: string,
+    @Param('staffId', ParseIdPipe) staffId: string,
+  ): Promise<null> {
+    await this.people.removeLocalStaff(actor, siteId, staffId);
+    return null;
   }
 }
 

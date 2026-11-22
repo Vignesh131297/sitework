@@ -29,6 +29,7 @@ import '../../stock/presentation/site_stock_tab.dart';
 import '../data/sites_repository.dart';
 import '../domain/site_models.dart';
 import 'engineer_picker.dart';
+import 'local_staff.dart';
 import 'site_day_tab.dart';
 import 'site_payments_tab.dart';
 
@@ -36,7 +37,7 @@ import 'site_payments_tab.dart';
 const siteTabs = ['today', 'overview', 'team', 'updates', 'issues', 'stock', 'payments'];
 
 /// One site: today's staff board, overview, team, engineer updates, issues,
-/// stock and money. Admins can edit; engineers report updates and issues and
+/// stock and money (admins only). Admins can edit; engineers report updates and issues and
 /// look after the site's stock.
 class SiteDetailScreen extends ConsumerWidget {
   const SiteDetailScreen({super.key, required this.id, this.initialTab});
@@ -51,9 +52,11 @@ class SiteDetailScreen extends ConsumerWidget {
     final isAdmin = role == UserRole.admin;
     final area = ref.watch(areaPathProvider);
     final site = ref.watch(siteDetailProvider(id));
-    final initialIndex = siteTabs.indexOf(initialTab ?? 'today');
+    // Money is for admins only: engineers don't get the Payments tab.
+    final tabs = isAdmin ? siteTabs : siteTabs.where((tab) => tab != 'payments').toList();
+    final initialIndex = tabs.indexOf(initialTab ?? 'today');
     return DefaultTabController(
-      length: siteTabs.length,
+      length: tabs.length,
       initialIndex: initialIndex < 0 ? 0 : initialIndex,
       child: Scaffold(
         appBar: AppBar(
@@ -76,7 +79,7 @@ class SiteDetailScreen extends ConsumerWidget {
               Tab(text: l10n.siteTabUpdates),
               Tab(text: l10n.siteTabIssues),
               Tab(text: l10n.siteTabStock),
-              Tab(text: l10n.siteTabPayments),
+              if (isAdmin) Tab(text: l10n.siteTabPayments),
             ],
           ),
         ),
@@ -122,10 +125,11 @@ class SiteDetailScreen extends ConsumerWidget {
                 ),
               ),
               SiteStockTab(siteId: id, isAdmin: isAdmin),
-              _Refreshable(
-                id: id,
-                child: SitePaymentsTab(site: site, isAdmin: isAdmin),
-              ),
+              if (isAdmin)
+                _Refreshable(
+                  id: id,
+                  child: SitePaymentsTab(site: site, isAdmin: isAdmin),
+                ),
             ],
           ),
         ),
@@ -223,7 +227,7 @@ class _OverviewTab extends StatelessWidget {
             label: l10n.siteExpectedCompletion,
             value: formatDate(site.expectedCompletionDate!),
           ),
-        if (site.contractAmount != null)
+        if (isAdmin && site.contractAmount != null)
           DetailRow(icon: Icons.currency_rupee, label: l10n.paymentsContract, value: formatInr(site.contractAmount!)),
         DetailRow(
           icon: Icons.report_problem_outlined,
@@ -262,6 +266,7 @@ class _TeamTab extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
+    final isEngineer = ref.watch(sessionProvider).value?.role == UserRole.engineer;
     Widget note(String text) => Padding(
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
       child: Text(text, style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
@@ -304,10 +309,39 @@ class _TeamTab extends ConsumerWidget {
             leading: CircleAvatar(child: Text(initialsOf(member.name))),
             title: Text(member.name),
             subtitle: Text(
-              [?member.designation?.label(l10n), l10n.personSupervisedBy(member.engineer.name)].join(' · '),
+              [
+                ?member.designation?.label(l10n),
+                if (!member.appAccess) l10n.localStaffNoApp,
+                l10n.personSupervisedBy(member.engineer.name),
+              ].join(' · '),
             ),
-            trailing: _CallButton(phone: member.phone),
+            trailing: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                _CallButton(phone: member.phone),
+                // Engineers let their local labour go; admins manage everyone else.
+                if (isEngineer && !member.appAccess)
+                  IconButton(
+                    tooltip: l10n.localStaffRemove,
+                    icon: const Icon(Icons.person_remove_outlined),
+                    onPressed: () =>
+                        removeLocalStaff(context, ref, siteId: site.id, staffId: member.id, name: member.name),
+                  ),
+              ],
+            ),
             onTap: isAdmin ? () => context.push(AppRoutes.adminStaffMember(member.id)) : null,
+          ),
+        if (isEngineer && site.status != SiteStatus.completed)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.sm, AppSpacing.lg, 0),
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: FilledButton.tonalIcon(
+                onPressed: () => showAddLocalStaffSheet(context, site.id),
+                icon: const Icon(Icons.person_add_alt_outlined),
+                label: Text(l10n.localStaffAdd),
+              ),
+            ),
           ),
       ],
     );

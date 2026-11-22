@@ -22,6 +22,7 @@ import '../../auth/presentation/session_controller.dart';
 import '../../staff_updates/domain/staff_update_models.dart';
 import '../data/sites_repository.dart';
 import '../domain/site_day.dart';
+import 'local_staff.dart';
 
 /// The site's staff board for a day: attendance and each slot, with sent
 /// photos one tap away. Today by default; step back through earlier days.
@@ -39,6 +40,14 @@ class _SiteDayTabState extends ConsumerState<SiteDayTab> {
   String? _date;
   String? _today;
 
+  /// Local labour can be marked today and for the last few days.
+  bool _canMark(String date) {
+    final today = _today;
+    if (today == null) return false;
+    final daysBack = DateTime.parse(today).difference(DateTime.parse(date)).inDays;
+    return daysBack >= 0 && daysBack <= localAttendanceDaysBack;
+  }
+
   void _step(String shown, int days) {
     final next = isoDate(DateTime.parse(shown).add(Duration(days: days)));
     setState(() => _date = next == _today ? null : next);
@@ -49,6 +58,7 @@ class _SiteDayTabState extends ConsumerState<SiteDayTab> {
     final l10n = AppLocalizations.of(context);
     final key = (siteId: widget.siteId, date: _date);
     final day = ref.watch(siteDayProvider(key));
+    final engineer = ref.watch(sessionProvider).value?.role == UserRole.engineer;
     if (_date == null && day.value != null) _today = day.value!.date;
     return AsyncValueView(
       value: day,
@@ -87,8 +97,21 @@ class _SiteDayTabState extends ConsumerState<SiteDayTab> {
                   message: day.holiday != null ? l10n.dashboardHoliday(day.holiday!) : l10n.dashboardDayOff,
                 ),
               ),
+            // Engineers take on local labour, who have no app.
+            if (engineer)
+              Padding(
+                padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: FilledButton.tonalIcon(
+                    onPressed: () => showAddLocalStaffSheet(context, widget.siteId),
+                    icon: const Icon(Icons.person_add_alt_outlined),
+                    label: Text(l10n.localStaffAdd),
+                  ),
+                ),
+              ),
             if (day.staff.isEmpty) EmptyState(icon: Icons.groups_outlined, title: l10n.boardNoStaff),
-            for (final person in day.staff) _StaffDayCard(day: person),
+            for (final person in day.staff) _StaffDayCard(day: person, date: day.date, canMark: _canMark(day.date)),
           ],
         ),
       ),
@@ -97,9 +120,15 @@ class _SiteDayTabState extends ConsumerState<SiteDayTab> {
 }
 
 class _StaffDayCard extends ConsumerWidget {
-  const _StaffDayCard({required this.day});
+  const _StaffDayCard({required this.day, required this.date, required this.canMark});
 
   final StaffDay day;
+
+  /// The board's date (YYYY-MM-DD).
+  final String date;
+
+  /// The day is recent enough to mark local labour's attendance.
+  final bool canMark;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -136,7 +165,11 @@ class _StaffDayCard extends ConsumerWidget {
                     children: [
                       Text(d.staff.name, style: theme.textTheme.titleMedium),
                       Text(
-                        [?d.staff.designation?.label(l10n), ?attendanceText].join(' · '),
+                        [
+                          ?d.staff.designation?.label(l10n),
+                          if (!d.staff.appAccess) l10n.localStaffNoApp,
+                          ?attendanceText,
+                        ].join(' · '),
                         style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                       ),
                     ],
@@ -158,23 +191,32 @@ class _StaffDayCard extends ConsumerWidget {
               ],
             ),
             const SizedBox(height: AppSpacing.sm),
-            Row(
-              children: [
-                for (final slot in d.slots)
-                  Expanded(
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
-                      child: _SlotButton(
-                        slot: slot,
-                        toReview: slot.update != null && !reviewedByMe(slot.update!),
-                        onOpen: slot.update == null
-                            ? null
-                            : () => context.push(AppRoutes.staffUpdate(area, slot.update!.id)),
+            // Local labour has no app: no photo slots; the engineer marks the day.
+            if (!d.staff.appAccess)
+              (role == UserRole.engineer || role == UserRole.admin) && canMark
+                  ? LocalAttendanceButtons(staffId: d.staff.id, date: date, current: attendance?.status)
+                  : Text(
+                      l10n.localStaffMarkedBy,
+                      style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                    )
+            else
+              Row(
+                children: [
+                  for (final slot in d.slots)
+                    Expanded(
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
+                        child: _SlotButton(
+                          slot: slot,
+                          toReview: slot.update != null && !reviewedByMe(slot.update!),
+                          onOpen: slot.update == null
+                              ? null
+                              : () => context.push(AppRoutes.staffUpdate(area, slot.update!.id)),
+                        ),
                       ),
                     ),
-                  ),
-              ],
-            ),
+                ],
+              ),
           ],
         ),
       ),

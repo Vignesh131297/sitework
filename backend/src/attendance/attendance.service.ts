@@ -14,6 +14,7 @@ import {
 } from '../common/location/geo.js';
 import { Paginated } from '../common/pagination/paginated.js';
 import {
+  addDays,
   addMinutes,
   businessDate,
   formatTime,
@@ -35,7 +36,11 @@ import type {
   AttendanceQueryDto,
   CorrectAttendanceDto,
   MarkAttendanceDto,
+  MarkLocalAttendanceDto,
 } from './attendance.dto.js';
+
+/** How many days back an engineer may record local labour's attendance. */
+export const LOCAL_ATTENDANCE_DAYS_BACK = 7;
 
 export interface AttendanceView {
   id: string;
@@ -363,6 +368,99 @@ export class AttendanceService {
       }
       throw error;
     }
+  }
+
+  /**
+   * Engineer (or admin) records a day for local labour on their site, who have
+   * no app to check in. Present and half day count from the shift start, so the
+   * person no longer shows as "not checked in". Marking again changes the day.
+   */
+  async markLocal(
+    actor: AuthUser,
+    dto: MarkLocalAttendanceDto,
+    now = this.clock.now(),
+  ): Promise<AttendanceView> {
+    const staff = await this.prisma.user.findFirst({
+      where: { id: dto.staffId, role: 'STAFF', isActive: true },
+      select: {
+        appAccess: true,
+        staffAssignment: {
+          select: {
+            siteId: true,
+            site: {
+              select: { engineerAssignments: { select: { engineerId: true } } },
+            },
+          },
+        },
+      },
+    });
+    const assignment = staff?.staffAssignment;
+    const onSite =
+      actor.role === 'ADMIN' ||
+      assignment?.site.engineerAssignments.some(
+        (a) => a.engineerId === actor.id,
+      );
+    if (!staff || !assignment || !onSite) throw notFound('staff member');
+    if (staff.appAccess) {
+      throw badRequest(
+        ErrorCode.VALIDATION_FAILED,
+        'This person checks in with the app.',
+        'staffId',
+      );
+    }
+    const today = await this.calendar.today(now);
+    if (
+      dto.date > today ||
+      dto.date < addDays(today, -LOCAL_ATTENDANCE_DAYS_BACK)
+    ) {
+      throw badRequest(
+        ErrorCode.VALIDATION_FAILED,
+        `Choose today or one of the last ${LOCAL_ATTENDANCE_DAYS_BACK} days.`,
+        'date',
+      );
+    }
+    const settings = await this.settings.getAll();
+    const checkInAt =
+      dto.status === 'ABSENT'
+        ? null
+        : zonedInstant(
+            dto.date,
+            settings.attendance.shiftStart,
+            settings.business.timeZone,
+          );
+    const workDate = toDbDate(dto.date);
+    const data = {
+      status: dto.status,
+      checkInAt,
+      checkOutAt: null,
+      correctedById: actor.id,
+      correctionNote: 'Marked by the engineer',
+    };
+    const row = await this.prisma.$transaction(async (tx) => {
+      const saved = await tx.attendance.upsert({
+        where: { staffId_workDate: { staffId: dto.staffId, workDate } },
+        create: {
+          staffId: dto.staffId,
+          siteId: assignment.siteId,
+          workDate,
+          ...data,
+        },
+        update: data,
+        include: VIEW_INCLUDE,
+      });
+      await this.audit.record(
+        {
+          actorId: actor.id,
+          action: 'attendance.marked',
+          entityType: 'Attendance',
+          entityId: saved.id,
+          changes: { date: dto.date, status: dto.status },
+        },
+        tx,
+      );
+      return saved;
+    });
+    return toView(row);
   }
 
   /**

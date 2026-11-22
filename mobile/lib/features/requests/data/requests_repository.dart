@@ -62,16 +62,25 @@ class RequestsRepository {
     required int page,
     ApprovalStatus? status,
     bool toReview = false,
+    bool mine = false,
     int limit = 20,
   }) => _api.getPage(
     '/staff-requests',
-    query: {'page': page, 'limit': limit, 'status': status?.apiValue, 'toReview': toReview ? 'true' : null},
+    query: {
+      'page': page,
+      'limit': limit,
+      'status': status?.apiValue,
+      'toReview': toReview ? 'true' : null,
+      'mine': mine ? 'true' : null,
+    },
     item: StaffRequest.fromJson,
   );
 
   Future<StaffRequest> staffRequest(String id) => _api.get('/staff-requests/$id', decode: _staffRequest);
 
-  /// Money needs [amount]; food needs [forDate] and [meal].
+  /// Money needs [amount]; food needs [forDate] and [meal]. Engineers give
+  /// [staffId] to ask for someone on their site, or [siteId] to ask for
+  /// themselves.
   Future<StaffRequest> ask({
     required String requestId,
     required StaffRequestKind kind,
@@ -79,6 +88,8 @@ class RequestsRepository {
     String? forDate,
     Meal? meal,
     String? note,
+    String? staffId,
+    String? siteId,
   }) => _api.post(
     '/staff-requests',
     body: {
@@ -88,6 +99,8 @@ class RequestsRepository {
       'forDate': ?forDate,
       'meal': ?meal?.apiValue,
       'note': ?note,
+      'staffId': ?staffId,
+      'siteId': ?siteId,
     },
     decode: _staffRequest,
   );

@@ -445,13 +445,18 @@ describe('Leave and labour requests (e2e)', () => {
       ).toBe('amount');
       await ask({ kind: 'MONEY', amount: '0' }).expect(400);
       await ask({ kind: 'MONEY', amount: '150000' }).expect(400);
-      await as('arun')
-        .post('/staff-requests', {
-          requestId: randomUUID(),
-          kind: 'MONEY',
-          amount: '100',
-        })
-        .expect(403);
+      // Engineers asking for themselves choose one of their sites.
+      expect(
+        (
+          await as('arun')
+            .post('/staff-requests', {
+              requestId: randomUUID(),
+              kind: 'MONEY',
+              amount: '100',
+            })
+            .expect(400)
+        ).body.details[0].field,
+      ).toBe('siteId');
     });
 
     it('lets staff ask for a meal for themselves', async () => {

@@ -50,6 +50,9 @@ abstract class SiteStaffMember with _$SiteStaffMember {
     required String phone,
     Designation? designation,
     required IdName engineer,
+
+    /// False for local labour an engineer added: no app sign-in.
+    @Default(true) bool appAccess,
   }) = _SiteStaffMember;
 
   factory SiteStaffMember.fromJson(Map<String, dynamic> json) => _$SiteStaffMemberFromJson(json);

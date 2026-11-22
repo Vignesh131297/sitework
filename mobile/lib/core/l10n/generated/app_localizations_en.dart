@@ -3111,4 +3111,66 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get approvalsSubtitleAdmin => 'Leave, money, food and bike repair to approve';
+
+  @override
+  String get languageTitle => 'Language';
+
+  @override
+  String get localStaffAdd => 'Add local labour';
+
+  @override
+  String get localStaffAddHint => 'For workers without the app. You mark their attendance here.';
+
+  @override
+  String localStaffAdded(String name) {
+    return '$name added to the site.';
+  }
+
+  @override
+  String get localStaffNoApp => 'No app';
+
+  @override
+  String get localStaffRemove => 'Remove from site';
+
+  @override
+  String localStaffRemoveTitle(String name) {
+    return 'Remove $name?';
+  }
+
+  @override
+  String get localStaffRemoveMessage => 'They will no longer be on this site.';
+
+  @override
+  String localStaffRemoved(String name) {
+    return '$name removed from the site.';
+  }
+
+  @override
+  String get localStaffMarkedBy => 'No app: the engineer marks attendance.';
+
+  @override
+  String get attendanceMark => 'Mark attendance';
+
+  @override
+  String get attendanceSaved => 'Attendance saved.';
+
+  @override
+  String get staffRequestFor => 'For';
+
+  @override
+  String get staffRequestForMe => 'Myself';
+
+  @override
+  String get staffRequestSite => 'Site';
+
+  @override
+  String staffRequestAskedBy(String name) {
+    return 'Asked by $name';
+  }
+
+  @override
+  String get requestKindMoneyHintEngineer => 'An advance for you or a worker on your site';
+
+  @override
+  String get requestKindFoodHintEngineer => 'A meal for you or a worker on your site';
 }

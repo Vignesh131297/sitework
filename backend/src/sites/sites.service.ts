@@ -63,10 +63,12 @@ export interface SiteDetail extends SiteSummary {
     name: string;
     phone: string;
     designation: Designation | null;
+    /** False for local labour added by an engineer. */
+    appAccess: boolean;
     engineer: { id: string; name: string };
   }[];
-  /** Admin: full figures with milestones. Engineer: totals only. Staff: none. */
-  financials: SiteFinancials | Omit<SiteFinancials, 'milestones'> | null;
+  /** Admins only: contract, payments and milestones. */
+  financials: SiteFinancials | null;
   openIssues: number;
 }
 
@@ -144,7 +146,13 @@ export class SitesService {
         staffAssignments: {
           select: {
             staff: {
-              select: { id: true, name: true, phone: true, designation: true },
+              select: {
+                id: true,
+                name: true,
+                phone: true,
+                designation: true,
+                appAccess: true,
+              },
             },
             engineer: { select: { id: true, name: true } },
           },
@@ -164,9 +172,10 @@ export class SitesService {
     });
     if (!site) throw notFound('site');
 
+    // Money is for admins only: engineers and staff see no contract value or payments.
     let financials: SiteDetail['financials'] = null;
-    if (user.role !== 'STAFF') {
-      const full = siteFinancials(
+    if (user.role === 'ADMIN') {
+      financials = siteFinancials(
         {
           contractAmount: site.contractAmount,
           payments: site.payments,
@@ -174,7 +183,6 @@ export class SitesService {
         },
         await this.calendar.today(),
       );
-      financials = user.role === 'ADMIN' ? full : withoutMilestones(full);
     }
     return {
       ...toSummary(site, user),
@@ -440,13 +448,6 @@ function toSummary(site: SiteWithSummary, viewer: AuthUser): SiteSummary {
       ? fromDbDate(site.expectedCompletionDate)
       : null,
     contractAmount:
-      viewer.role === 'STAFF' ? null : site.contractAmount.toFixed(2),
+      viewer.role === 'ADMIN' ? site.contractAmount.toFixed(2) : null,
   };
-}
-
-function withoutMilestones(
-  financials: SiteFinancials,
-): Omit<SiteFinancials, 'milestones'> {
-  const { milestones: _milestones, ...totals } = financials;
-  return totals;
 }

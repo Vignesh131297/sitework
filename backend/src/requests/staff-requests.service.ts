@@ -57,6 +57,8 @@ export interface StaffRequestView {
   code: string;
   kind: StaffRequestKind;
   staff: { id: string; name: string; employeeCode: string };
+  /** Set when someone else asked for them (an engineer for local labour). */
+  askedBy: { id: string; name: string } | null;
   site: { id: string; name: string };
   /** MONEY: rupees as a decimal string ("500.00"). */
   amount: string | null;
@@ -76,6 +78,7 @@ export interface StaffRequestView {
 
 const INCLUDE = {
   staff: { select: { id: true, name: true, employeeCode: true } },
+  createdBy: { select: { id: true, name: true, role: true } },
   site: {
     select: {
       id: true,
@@ -90,14 +93,18 @@ type RequestRow = Prisma.StaffRequestGetPayload<{ include: typeof INCLUDE }>;
 
 const NONE: Prisma.StaffRequestWhereInput = { id: { in: [] } };
 
-/** Admins: all. Engineers: requests from their sites. Staff: their own. */
+/** Admins: all. Engineers: requests from their sites and their own. Staff: their own. */
 function requestScope(user: Caller): Prisma.StaffRequestWhereInput {
   switch (user.role) {
     case 'ADMIN':
       return {};
     case 'ENGINEER':
       return {
-        site: { engineerAssignments: { some: { engineerId: user.id } } },
+        OR: [
+          { site: { engineerAssignments: { some: { engineerId: user.id } } } },
+          { staffId: user.id },
+          { createdById: user.id },
+        ],
       };
     case 'STAFF':
       return { staffId: user.id };
@@ -106,21 +113,27 @@ function requestScope(user: Caller): Prisma.StaffRequestWhereInput {
   }
 }
 
+/** Engineers decide what staff asked for themselves; admins decide everything. */
+const ASKED_BY_STAFF: Prisma.StaffRequestWhereInput = {
+  createdBy: { role: 'STAFF' },
+};
+
 function reviewScope(user: Caller): Prisma.StaffRequestWhereInput {
   switch (user.role) {
     case 'ADMIN':
       return { status: 'PENDING' };
     case 'ENGINEER':
-      return { status: 'PENDING', ...requestScope(user) };
+      return { status: 'PENDING', ...requestScope(user), ...ASKED_BY_STAFF };
     default:
       return NONE;
   }
 }
 
 /**
- * Money (an advance) and food asked for by a staff member for themselves. An
- * engineer on their site or an admin approves or rejects it; the staff member
- * may withdraw it while it waits.
+ * Money (an advance) and food. A staff member asks for themselves, and an
+ * engineer on their site or an admin approves or rejects it. An engineer asks
+ * for themselves or for local labour on their site, and an admin decides. The
+ * person who asked may withdraw it while it waits.
  */
 @Injectable()
 export class StaffRequestsService {
@@ -139,29 +152,20 @@ export class StaffRequestsService {
   ): Promise<StaffRequestView> {
     const existing = await this.prisma.staffRequest.findUnique({
       where: { requestId: dto.requestId },
-      select: { id: true, staffId: true },
+      select: { id: true, createdById: true },
     });
     if (existing) {
-      if (existing.staffId !== user.id) throw formTaken();
+      if (existing.createdById !== user.id) throw formTaken();
       return this.get(user, existing.id);
     }
     const today = await this.calendar.today(now);
     const fields = checkFields(dto, today);
-    const assignment = await this.prisma.staffAssignment.findUnique({
-      where: { staffId: user.id },
-      select: { site: { select: { id: true, name: true } } },
-    });
-    if (!assignment) {
-      throw badRequest(
-        ErrorCode.NOT_ASSIGNED_TO_SITE,
-        'You are not assigned to a site yet. Please contact your engineer.',
-      );
-    }
-    const { site } = assignment;
+    const { subject, site } = await this.whoAndWhere(user, dto);
+    const forSelf = subject.id === user.id;
     if (fields.kind === 'FOOD') {
       const same = await this.prisma.staffRequest.findFirst({
         where: {
-          staffId: user.id,
+          staffId: subject.id,
           kind: 'FOOD',
           forDate: toDbDate(fields.forDate),
           meal: fields.meal,
@@ -170,9 +174,12 @@ export class StaffRequestsService {
         select: { number: true },
       });
       if (same) {
+        const what = `${MEAL_LABEL[fields.meal].toLowerCase()} on ${formatShortDate(fields.forDate)} (${staffRequestCode(same.number)})`;
         throw conflict(
           ErrorCode.CONFLICT,
-          `You already asked for ${MEAL_LABEL[fields.meal].toLowerCase()} on ${formatShortDate(fields.forDate)} (${staffRequestCode(same.number)}).`,
+          forSelf
+            ? `You already asked for ${what}.`
+            : `${subject.name} already has a request for ${what}.`,
         );
       }
     }
@@ -183,7 +190,8 @@ export class StaffRequestsService {
           data: {
             requestId: dto.requestId,
             kind: fields.kind,
-            staffId: user.id,
+            staffId: subject.id,
+            createdById: user.id,
             siteId: site.id,
             amount: fields.kind === 'MONEY' ? fromPaise(fields.amount) : null,
             forDate: fields.kind === 'FOOD' ? toDbDate(fields.forDate) : null,
@@ -206,14 +214,20 @@ export class StaffRequestsService {
                 ? { amount: fromPaise(fields.amount) }
                 : { forDate: fields.forDate, meal: fields.meal }),
               ...(dto.note && { note: dto.note }),
+              ...(!forSelf && { for: subject.id }),
             },
           },
           tx,
         );
-        const approvers = [
-          ...(await siteEngineerIds(tx, site.id)),
-          ...(await this.notifications.adminIds(tx)),
-        ];
+        // What an engineer asks for goes to admins; staff requests to the
+        // site's engineers too.
+        const approvers =
+          user.role === 'ENGINEER'
+            ? await this.notifications.adminIds(tx)
+            : [
+                ...(await siteEngineerIds(tx, site.id)),
+                ...(await this.notifications.adminIds(tx)),
+              ];
         await this.notifications.notify(
           [
             {
@@ -221,7 +235,7 @@ export class StaffRequestsService {
               type: 'STAFF_REQUEST',
               ...staffRequestCreated({
                 code,
-                name: user.name,
+                name: forSelf ? user.name : `${user.name} for ${subject.name}`,
                 summary: summaryOf(fields),
                 siteName: site.name,
               }),
@@ -240,9 +254,9 @@ export class StaffRequestsService {
       if ((error as { code?: string }).code === 'P2002') {
         const again = await this.prisma.staffRequest.findUnique({
           where: { requestId: dto.requestId },
-          select: { id: true, staffId: true },
+          select: { id: true, createdById: true },
         });
-        if (again?.staffId === user.id) return this.get(user, again.id);
+        if (again?.createdById === user.id) return this.get(user, again.id);
       }
       throw error;
     }
@@ -256,7 +270,9 @@ export class StaffRequestsService {
     const where: Prisma.StaffRequestWhereInput = {
       AND: [
         requestScope(user),
-        query.mine ? { staffId: user.id } : {},
+        query.mine
+          ? { OR: [{ staffId: user.id }, { createdById: user.id }] }
+          : {},
         query.toReview ? reviewScope(user) : {},
         query.status ? { status: query.status } : {},
         query.kind ? { kind: query.kind } : {},
@@ -322,10 +338,10 @@ export class StaffRequestsService {
   async cancel(user: Caller, id: string): Promise<StaffRequestView> {
     const row = await this.find(user, id);
     const code = staffRequestCode(row.number);
-    if (row.status === 'CANCELLED' && row.staffId === user.id)
-      return toView(row, user);
+    const asker = row.createdById === user.id || row.staffId === user.id;
+    if (row.status === 'CANCELLED' && asker) return toView(row, user);
     if (!toView(row, user).canCancel) {
-      if (row.staffId !== user.id)
+      if (!asker)
         throw forbidden('Only the person who asked can withdraw this request.');
       throw alreadyDecided(code);
     }
@@ -360,7 +376,9 @@ export class StaffRequestsService {
     if (row.status !== 'PENDING') throw alreadyDecided(code);
     if (!toView(row, user).canApprove) {
       throw forbidden(
-        'Only an engineer on their site or an admin can decide this request.',
+        row.createdBy?.role === 'STAFF'
+          ? 'Only an engineer on their site or an admin can decide this request.'
+          : 'Only an admin can decide this request.',
       );
     }
     const approved = status === 'APPROVED';
@@ -390,7 +408,10 @@ export class StaffRequestsService {
       await this.notifications.notify(
         [
           {
-            recipientIds: [row.staffId],
+            // The person it is for, and the engineer who asked for them.
+            recipientIds: [
+              ...new Set([row.staffId, row.createdById ?? row.staffId]),
+            ],
             type: 'STAFF_REQUEST',
             ...staffRequestDecided({
               code,
@@ -409,6 +430,82 @@ export class StaffRequestsService {
       );
     });
     return this.get(user, id);
+  }
+
+  /**
+   * Whom the request is for and which site it belongs to. Staff: themselves, at
+   * their site. Engineers: staff on one of their sites, or themselves at a site
+   * they choose.
+   */
+  private async whoAndWhere(
+    user: Caller,
+    dto: CreateStaffRequestDto,
+  ): Promise<{
+    subject: { id: string; name: string };
+    site: { id: string; name: string };
+  }> {
+    if (user.role === 'ENGINEER' && dto.staffId && dto.staffId !== user.id) {
+      const staff = await this.prisma.user.findFirst({
+        where: {
+          id: dto.staffId,
+          role: 'STAFF',
+          isActive: true,
+          staffAssignment: {
+            site: { engineerAssignments: { some: { engineerId: user.id } } },
+          },
+        },
+        select: {
+          id: true,
+          name: true,
+          staffAssignment: {
+            select: { site: { select: { id: true, name: true } } },
+          },
+        },
+      });
+      if (!staff?.staffAssignment) {
+        throw badRequest(
+          ErrorCode.VALIDATION_FAILED,
+          'Choose someone working on one of your sites.',
+          'staffId',
+        );
+      }
+      return {
+        subject: { id: staff.id, name: staff.name },
+        site: staff.staffAssignment.site,
+      };
+    }
+    if (user.role === 'ENGINEER') {
+      const assignment = dto.siteId
+        ? await this.prisma.engineerAssignment.findUnique({
+            where: {
+              siteId_engineerId: { siteId: dto.siteId, engineerId: user.id },
+            },
+            select: { site: { select: { id: true, name: true } } },
+          })
+        : null;
+      if (!assignment) {
+        throw badRequest(
+          ErrorCode.VALIDATION_FAILED,
+          'Choose one of your sites.',
+          'siteId',
+        );
+      }
+      return {
+        subject: { id: user.id, name: user.name },
+        site: assignment.site,
+      };
+    }
+    const assignment = await this.prisma.staffAssignment.findUnique({
+      where: { staffId: user.id },
+      select: { site: { select: { id: true, name: true } } },
+    });
+    if (!assignment) {
+      throw badRequest(
+        ErrorCode.NOT_ASSIGNED_TO_SITE,
+        'You are not assigned to a site yet. Please contact your engineer.',
+      );
+    }
+    return { subject: { id: user.id, name: user.name }, site: assignment.site };
   }
 
   private async find(user: Caller, id: string): Promise<RequestRow> {
@@ -490,17 +587,26 @@ function summaryOf(fields: Fields): string {
       });
 }
 
-/** Admins and engineers on the site decide; the staff member may withdraw while it waits. */
+/**
+ * Admins decide everything; engineers on the site decide what staff asked for
+ * themselves. Whoever asked may withdraw it while it waits.
+ */
 function toView(row: RequestRow, user: Caller): StaffRequestView {
   const pending = row.status === 'PENDING';
   const engineerOnSite =
     user.role === 'ENGINEER' &&
+    row.createdBy?.role === 'STAFF' &&
     row.site.engineerAssignments.some((a) => a.engineerId === user.id);
+  const askedBy =
+    row.createdBy && row.createdBy.id !== row.staffId
+      ? { id: row.createdBy.id, name: row.createdBy.name }
+      : null;
   return {
     id: row.id,
     code: staffRequestCode(row.number),
     kind: row.kind,
     staff: row.staff,
+    askedBy,
     site: { id: row.site.id, name: row.site.name },
     amount: row.amount === null ? null : fromPaise(toPaise(row.amount)),
     forDate: row.forDate && fromDbDate(row.forDate),
@@ -512,6 +618,6 @@ function toView(row: RequestRow, user: Caller): StaffRequestView {
     reviewNote: row.reviewNote,
     createdAt: row.createdAt.toISOString(),
     canApprove: pending && (user.role === 'ADMIN' || engineerOnSite),
-    canCancel: pending && row.staffId === user.id,
+    canCancel: pending && (row.createdById ?? row.staffId) === user.id,
   };
 }

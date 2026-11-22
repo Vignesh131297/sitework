@@ -6,6 +6,8 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:intl/intl.dart' as intl;
 
 import 'app_localizations_en.dart';
+import 'app_localizations_hi.dart';
+import 'app_localizations_ta.dart';
 
 // ignore_for_file: type=lint
 
@@ -89,7 +91,7 @@ abstract class AppLocalizations {
   ];
 
   /// A list of this localizations delegate's supported locales.
-  static const List<Locale> supportedLocales = <Locale>[Locale('en')];
+  static const List<Locale> supportedLocales = <Locale>[Locale('en'), Locale('hi'), Locale('ta')];
 
   /// No description provided for @appTitle.
   ///
@@ -5562,6 +5564,114 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Leave, money, food and bike repair to approve'**
   String get approvalsSubtitleAdmin;
+
+  /// No description provided for @languageTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get languageTitle;
+
+  /// No description provided for @localStaffAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add local labour'**
+  String get localStaffAdd;
+
+  /// No description provided for @localStaffAddHint.
+  ///
+  /// In en, this message translates to:
+  /// **'For workers without the app. You mark their attendance here.'**
+  String get localStaffAddHint;
+
+  /// No description provided for @localStaffAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} added to the site.'**
+  String localStaffAdded(String name);
+
+  /// No description provided for @localStaffNoApp.
+  ///
+  /// In en, this message translates to:
+  /// **'No app'**
+  String get localStaffNoApp;
+
+  /// No description provided for @localStaffRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from site'**
+  String get localStaffRemove;
+
+  /// No description provided for @localStaffRemoveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name}?'**
+  String localStaffRemoveTitle(String name);
+
+  /// No description provided for @localStaffRemoveMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'They will no longer be on this site.'**
+  String get localStaffRemoveMessage;
+
+  /// No description provided for @localStaffRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} removed from the site.'**
+  String localStaffRemoved(String name);
+
+  /// No description provided for @localStaffMarkedBy.
+  ///
+  /// In en, this message translates to:
+  /// **'No app: the engineer marks attendance.'**
+  String get localStaffMarkedBy;
+
+  /// No description provided for @attendanceMark.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark attendance'**
+  String get attendanceMark;
+
+  /// No description provided for @attendanceSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Attendance saved.'**
+  String get attendanceSaved;
+
+  /// No description provided for @staffRequestFor.
+  ///
+  /// In en, this message translates to:
+  /// **'For'**
+  String get staffRequestFor;
+
+  /// No description provided for @staffRequestForMe.
+  ///
+  /// In en, this message translates to:
+  /// **'Myself'**
+  String get staffRequestForMe;
+
+  /// No description provided for @staffRequestSite.
+  ///
+  /// In en, this message translates to:
+  /// **'Site'**
+  String get staffRequestSite;
+
+  /// No description provided for @staffRequestAskedBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Asked by {name}'**
+  String staffRequestAskedBy(String name);
+
+  /// No description provided for @requestKindMoneyHintEngineer.
+  ///
+  /// In en, this message translates to:
+  /// **'An advance for you or a worker on your site'**
+  String get requestKindMoneyHintEngineer;
+
+  /// No description provided for @requestKindFoodHintEngineer.
+  ///
+  /// In en, this message translates to:
+  /// **'A meal for you or a worker on your site'**
+  String get requestKindFoodHintEngineer;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
@@ -5573,7 +5683,7 @@ class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> 
   }
 
   @override
-  bool isSupported(Locale locale) => <String>['en'].contains(locale.languageCode);
+  bool isSupported(Locale locale) => <String>['en', 'hi', 'ta'].contains(locale.languageCode);
 
   @override
   bool shouldReload(_AppLocalizationsDelegate old) => false;
@@ -5584,6 +5694,10 @@ AppLocalizations lookupAppLocalizations(Locale locale) {
   switch (locale.languageCode) {
     case 'en':
       return AppLocalizationsEn();
+    case 'hi':
+      return AppLocalizationsHi();
+    case 'ta':
+      return AppLocalizationsTa();
   }
 
   throw FlutterError(

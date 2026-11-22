@@ -74,6 +74,8 @@ void main() {
     expect(find.text('Kumar'), findsOneWidget);
     expect(find.text('To review'), findsOneWidget);
     expect(find.byTooltip('Edit site'), findsNothing, reason: 'engineers do not edit sites');
+    expect(find.widgetWithText(Tab, 'Stock'), findsOneWidget);
+    expect(find.widgetWithText(Tab, 'Payments'), findsNothing, reason: 'engineers see no money');
 
     await tap(tester, find.text('To review'));
     expect(find.text('Plastering the first floor'), findsOneWidget);

@@ -237,12 +237,16 @@ describe('Admin core (e2e)', () => {
       ).toEqual(['Mine']);
       await engineer.get(`/sites/${other.id}`).expect(404);
       const engineerView = await engineer.get(`/sites/${mine.id}`).expect(200);
-      expect(engineerView.body.data.financials).toMatchObject({
-        contract: '1000000.00',
+      // Engineers see no money: no contract value, payments or milestones.
+      expect(engineerView.body.data).toMatchObject({
+        financials: null,
+        contractAmount: null,
       });
-      expect(engineerView.body.data.financials).not.toHaveProperty(
-        'milestones',
-      );
+      expect(
+        engineerSites.body.data.map(
+          (s: { contractAmount: string | null }) => s.contractAmount,
+        ),
+      ).toEqual([null]);
       await engineer.post('/sites', {}).expect(403);
 
       const staff = as(await signInAs(t, ravi.phone));

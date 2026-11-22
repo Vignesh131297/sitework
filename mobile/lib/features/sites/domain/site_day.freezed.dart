@@ -16,7 +16,8 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$BoardStaff {
 
- String get id; String get name; String get phone; Designation? get designation;
+ String get id; String get name; String get phone; Designation? get designation;/// False for local labour: no app, so the engineer marks their day.
+ bool get appAccess;
 /// Create a copy of BoardStaff
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -30,20 +31,20 @@ $BoardStaffCopyWith<BoardStaff> get copyWith => _$BoardStaffCopyWithImpl<BoardSt
 @override
 bool operator ==(Object other) {
   final _this = this as BoardStaff;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is BoardStaff&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.phone, _this.phone) || other.phone == _this.phone)&&(identical(other.designation, _this.designation) || other.designation == _this.designation));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is BoardStaff&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.phone, _this.phone) || other.phone == _this.phone)&&(identical(other.designation, _this.designation) || other.designation == _this.designation)&&(identical(other.appAccess, _this.appAccess) || other.appAccess == _this.appAccess));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as BoardStaff;
-  return Object.hash(runtimeType,_this.id,_this.name,_this.phone,_this.designation);
+  return Object.hash(runtimeType,_this.id,_this.name,_this.phone,_this.designation,_this.appAccess);
 }
 
 @override
 String toString() {
   final _this = this as BoardStaff;
-  return 'BoardStaff(id: ${_this.id}, name: ${_this.name}, phone: ${_this.phone}, designation: ${_this.designation})';
+  return 'BoardStaff(id: ${_this.id}, name: ${_this.name}, phone: ${_this.phone}, designation: ${_this.designation}, appAccess: ${_this.appAccess})';
 }
 
 
@@ -54,7 +55,7 @@ abstract mixin class $BoardStaffCopyWith<$Res>  {
   factory $BoardStaffCopyWith(BoardStaff value, $Res Function(BoardStaff) _then) = _$BoardStaffCopyWithImpl;
 @useResult
 $Res call({
- String id, String name, String phone, Designation? designation
+ String id, String name, String phone, Designation? designation, bool appAccess
 });
 
 
@@ -71,13 +72,14 @@ class _$BoardStaffCopyWithImpl<$Res>
 
 /// Create a copy of BoardStaff
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? name = null,Object? phone = null,Object? designation = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? name = null,Object? phone = null,Object? designation = freezed,Object? appAccess = null,}) {
   return _then(BoardStaff(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,phone: null == phone ? _self.phone : phone // ignore: cast_nullable_to_non_nullable
 as String,designation: freezed == designation ? _self.designation : designation // ignore: cast_nullable_to_non_nullable
-as Designation?,
+as Designation?,appAccess: null == appAccess ? _self.appAccess : appAccess // ignore: cast_nullable_to_non_nullable
+as bool,
   ));
 }
 
@@ -162,10 +164,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String name,  String phone,  Designation? designation)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String name,  String phone,  Designation? designation,  bool appAccess)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _BoardStaff() when $default != null:
-return $default(_that.id,_that.name,_that.phone,_that.designation);case _:
+return $default(_that.id,_that.name,_that.phone,_that.designation,_that.appAccess);case _:
   return orElse();
 
 }
@@ -183,10 +185,10 @@ return $default(_that.id,_that.name,_that.phone,_that.designation);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String name,  String phone,  Designation? designation)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String name,  String phone,  Designation? designation,  bool appAccess)  $default,) {final _that = this;
 switch (_that) {
 case _BoardStaff():
-return $default(_that.id,_that.name,_that.phone,_that.designation);case _:
+return $default(_that.id,_that.name,_that.phone,_that.designation,_that.appAccess);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -203,10 +205,10 @@ return $default(_that.id,_that.name,_that.phone,_that.designation);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String name,  String phone,  Designation? designation)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String name,  String phone,  Designation? designation,  bool appAccess)?  $default,) {final _that = this;
 switch (_that) {
 case _BoardStaff() when $default != null:
-return $default(_that.id,_that.name,_that.phone,_that.designation);case _:
+return $default(_that.id,_that.name,_that.phone,_that.designation,_that.appAccess);case _:
   return null;
 
 }
@@ -218,13 +220,15 @@ return $default(_that.id,_that.name,_that.phone,_that.designation);case _:
 @JsonSerializable()
 
 class _BoardStaff implements BoardStaff {
-  const _BoardStaff({required this.id, required this.name, required this.phone, this.designation});
+  const _BoardStaff({required this.id, required this.name, required this.phone, this.designation, this.appAccess = true});
   factory _BoardStaff.fromJson(Map<String, dynamic> json) => _$BoardStaffFromJson(json);
 
 @override final  String id;
 @override final  String name;
 @override final  String phone;
 @override final  Designation? designation;
+/// False for local labour: no app, so the engineer marks their day.
+@override@JsonKey() final  bool appAccess;
 
 /// Create a copy of BoardStaff
 /// with the given fields replaced by the non-null parameter values.
@@ -239,18 +243,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _BoardStaff&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.phone, phone) || other.phone == phone)&&(identical(other.designation, designation) || other.designation == designation));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _BoardStaff&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.phone, phone) || other.phone == phone)&&(identical(other.designation, designation) || other.designation == designation)&&(identical(other.appAccess, appAccess) || other.appAccess == appAccess));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,name,phone,designation);
+    return Object.hash(runtimeType,id,name,phone,designation,appAccess);
 }
 
 @override
 String toString() {
-    return 'BoardStaff(id: $id, name: $name, phone: $phone, designation: $designation)';
+    return 'BoardStaff(id: $id, name: $name, phone: $phone, designation: $designation, appAccess: $appAccess)';
 }
 
 
@@ -261,7 +265,7 @@ abstract mixin class _$BoardStaffCopyWith<$Res> implements $BoardStaffCopyWith<$
   factory _$BoardStaffCopyWith(_BoardStaff value, $Res Function(_BoardStaff) _then) = __$BoardStaffCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String name, String phone, Designation? designation
+ String id, String name, String phone, Designation? designation, bool appAccess
 });
 
 
@@ -278,13 +282,14 @@ class __$BoardStaffCopyWithImpl<$Res>
 
 /// Create a copy of BoardStaff
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? name = null,Object? phone = null,Object? designation = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? name = null,Object? phone = null,Object? designation = freezed,Object? appAccess = null,}) {
   return _then(_BoardStaff(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,phone: null == phone ? _self.phone : phone // ignore: cast_nullable_to_non_nullable
 as String,designation: freezed == designation ? _self.designation : designation // ignore: cast_nullable_to_non_nullable
-as Designation?,
+as Designation?,appAccess: null == appAccess ? _self.appAccess : appAccess // ignore: cast_nullable_to_non_nullable
+as bool,
   ));
 }
 

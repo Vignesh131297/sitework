@@ -41,6 +41,22 @@ class SitesRepository {
     decode: (data) => SiteDay.fromJson(data! as Map<String, dynamic>),
   );
 
+  /// Engineers: local labour for their site, with no app sign-in.
+  Future<void> addLocalStaff(
+    String siteId, {
+    required String name,
+    required String phone,
+    required Designation designation,
+  }) => _api.post(
+    '/sites/$siteId/local-staff',
+    body: {'name': name, 'phone': phone, 'designation': designation.apiValue},
+    decode: (_) {},
+  );
+
+  /// Engineers: local labour leaves the site (and is switched off).
+  Future<void> removeLocalStaff(String siteId, String staffId) =>
+      _api.delete('/sites/$siteId/local-staff/$staffId', decode: (_) {});
+
   static SiteDetail _detail(Object? data) => SiteDetail.fromJson(data! as Map<String, dynamic>);
 }
 

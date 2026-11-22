@@ -75,6 +75,19 @@ export class CreateStaffRequestDto {
   @IsString()
   @MaxLength(500)
   note?: string | null;
+
+  /**
+   * Engineers only: local labour or staff on one of their sites to ask for.
+   * Left out, the engineer asks for themselves.
+   */
+  @IsOptional()
+  @Matches(UUID_PATTERN, { message: 'staffId must be an id' })
+  staffId?: string;
+
+  /** Engineers asking for themselves: which of their sites it is for. */
+  @IsOptional()
+  @Matches(UUID_PATTERN, { message: 'siteId must be an id' })
+  siteId?: string;
 }
 
 export class ApproveDto {

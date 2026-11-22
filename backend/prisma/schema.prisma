@@ -243,6 +243,10 @@ model User {
   joiningDate        DateTime?    @map("joining_date") @db.Date
   photoKey           String?      @map("photo_key")
   isActive           Boolean      @default(true) @map("is_active")
+  /// False for local labour an engineer adds: they appear on the site and the
+  /// engineer marks their day, but they can't sign in or send photo updates.
+  /// An admin's password reset gives them the app.
+  appAccess          Boolean      @default(true) @map("app_access")
   mustChangePassword Boolean      @default(false) @map("must_change_password")
   failedLoginCount   Int          @default(0) @map("failed_login_count")
   lockedUntil        DateTime?    @map("locked_until") @db.Timestamptz(3)
@@ -290,6 +294,7 @@ model User {
   leaveRequests               LeaveRequest[]         @relation("LeaveRequestUser")
   leaveRequestsReviewed       LeaveRequest[]         @relation("LeaveRequestReviewedBy")
   staffRequests               StaffRequest[]         @relation("StaffRequestStaff")
+  staffRequestsCreated        StaffRequest[]         @relation("StaffRequestCreatedBy")
   staffRequestsReviewed       StaffRequest[]         @relation("StaffRequestReviewedBy")
   vehiclesCreated             Vehicle[]              @relation("VehicleCreatedBy")
   vehicleAssignments          VehicleAssignment[]    @relation("VehicleAssignmentUser")
@@ -789,6 +794,9 @@ model StaffRequest {
   forDate      DateTime?        @map("for_date") @db.Date
   meal         Meal?
   note         String?
+  /// Who asked: the staff member, or an engineer asking for themselves or for
+  /// local labour on their site. Requests an engineer makes go to admins.
+  createdById  String?          @map("created_by") @db.Uuid
   status       ApprovalStatus   @default(PENDING)
   reviewedById String?          @map("reviewed_by") @db.Uuid
   reviewedAt   DateTime?        @map("reviewed_at") @db.Timestamptz(3)
@@ -798,6 +806,7 @@ model StaffRequest {
   updatedAt    DateTime         @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   staff      User  @relation("StaffRequestStaff", fields: [staffId], references: [id], onDelete: Restrict)
+  createdBy  User? @relation("StaffRequestCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
   site       Site  @relation(fields: [siteId], references: [id], onDelete: Restrict)
   reviewedBy User? @relation("StaffRequestReviewedBy", fields: [reviewedById], references: [id], onDelete: SetNull)
 
