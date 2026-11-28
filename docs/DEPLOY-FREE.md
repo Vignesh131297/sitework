@@ -99,6 +99,28 @@ Sign up at uptimerobot.com → **New monitor** → type **HTTP(s)**, URL
 `https://<your-service>.onrender.com/api/v1/health`, interval **5 minutes**. You also
 get an e-mail if the API ever goes down.
 
+## 5b. Brevo: e-mailed password-reset codes (optional)
+
+Render's free plan blocks e-mail (SMTP) ports, so codes are sent through Brevo's web API
+instead (free: 300 e-mails a day). Without this, **Forgot password** tells people to ask
+an admin, and admins reset passwords in the app (person → ⋮ → **Reset password**).
+
+1. Sign up at brevo.com, ideally with the company's own e-mail address.
+2. **Settings → Senders, Domains & Dedicated IPs → Senders → Add a sender**: the company
+   name and e-mail address. Brevo sends a confirmation link to that inbox; open it.
+3. **Settings → SMTP & API → API keys → Generate a new API key**. Copy it; it is shown once.
+   It is a password: put it only in Render, never in the code or a chat.
+4. In Render, open the service → **Environment** and add all three, then save (it redeploys):
+   - `MAIL_DRIVER` = `brevo`
+   - `BREVO_API_KEY` = the key from step 3
+   - `MAIL_FROM` = `Company Name <the-sender@gmail.com>` (the sender from step 2)
+
+   The API refuses to start if `MAIL_DRIVER` is `brevo` and either of the others is missing.
+5. Test it: tap **Forgot password** with an account that has your e-mail on its profile.
+   Codes go to the e-mail **on the person's profile**, so people without one still ask an
+   admin. If the first code lands in **Spam**, mark it "Not spam": a Gmail address sent
+   through Brevo can look unusual to inbox filters until a company domain is used.
+
 ## 6. The first admin
 
 Render's free plan has no shell, so create the first admin from your computer. In
@@ -147,7 +169,8 @@ it checks for alerts every minute instead of receiving pushes.
   Restore it from the Supabase dashboard.
 - **Sized for a small team.** Free plans include 500 MB of database, 1 GB of photos and
   a slow processor: fine for about 20–30 staff, since photos are deleted after review.
-- **E-mail is off** (free instances can't send mail). Admins reset passwords in the app.
+- **No SMTP e-mail** (free instances block the ports). Reset codes go through Brevo
+  ([step 5b](#5b-brevo-e-mailed-password-reset-codes-optional)) or admins reset passwords in the app.
 - Supabase's old `service_role` keys stop working at the end of 2026. Use a
   `sb_secret_…` key, as in step 1.4.
 

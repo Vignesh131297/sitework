@@ -71,6 +71,9 @@ const FIRST_ADMIN_LOCK = 734_501_118;
 
 const RESET_REQUESTED_MESSAGE =
   "If your account has an e-mail address, we've sent it a 6-digit code. Otherwise, ask your admin to reset your password.";
+/** While e-mail is off, say so instead of promising a code (it depends only on the server, not the account). */
+const RESET_BY_ADMIN_MESSAGE =
+  "Codes can't be sent by e-mail yet. Ask your admin to reset your password from your profile in People.";
 
 @Injectable()
 export class AuthService {
@@ -307,7 +310,8 @@ export class AuthService {
       void this.mail
         .send({
           to: user.email,
-          subject: 'Your SiteWork password reset code',
+          // The sender's name (MAIL_FROM) shows the company in the inbox.
+          subject: 'Your password reset code',
           text: `Your code is ${code}. It expires in ${RESET_CODE_TTL_MINUTES} minutes.\n\nIf you didn't ask to reset your password, you can ignore this e-mail.`,
         })
         .catch((error: unknown) =>
@@ -317,7 +321,11 @@ export class AuthService {
           ),
         );
     }
-    return { message: RESET_REQUESTED_MESSAGE };
+    return {
+      message: this.mail.enabled
+        ? RESET_REQUESTED_MESSAGE
+        : RESET_BY_ADMIN_MESSAGE,
+    };
   }
 
   async resetPassword(

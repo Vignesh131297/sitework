@@ -15,7 +15,8 @@ import {
 
 /** Collects e-mails instead of sending them. */
 export class CapturingMailSender extends MailSender {
-  readonly enabled = true;
+  /** A test may switch it off to act like MAIL_DRIVER=disabled. */
+  enabled = true;
   readonly sent: MailMessage[] = [];
 
   send(message: MailMessage): Promise<void> {

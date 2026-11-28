@@ -62,6 +62,28 @@ describe('validateEnv', () => {
     );
   });
 
+  it('requires a Brevo key and a real sender for the brevo mail driver', () => {
+    expect(() => validateEnv({ ...base, MAIL_DRIVER: 'brevo' })).toThrow(
+      /BREVO_API_KEY[\s\S]*MAIL_FROM/,
+    );
+    expect(() =>
+      validateEnv({
+        ...base,
+        MAIL_DRIVER: 'brevo',
+        BREVO_API_KEY: 'xkeysib-abc',
+        MAIL_FROM: 'not an address',
+      }),
+    ).toThrow(/MAIL_FROM/);
+    expect(
+      validateEnv({
+        ...base,
+        MAIL_DRIVER: 'brevo',
+        BREVO_API_KEY: 'xkeysib-abc',
+        MAIL_FROM: 'Company <company@gmail.com>',
+      }).MAIL_DRIVER,
+    ).toBe('brevo');
+  });
+
   it('requires Firebase credentials for the fcm push driver', () => {
     expect(() => validateEnv({ ...base, PUSH_DRIVER: 'fcm' })).toThrow(
       /FIREBASE_PROJECT_ID/,

@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { normalizePhone } from '../common/identity/phone.js';
+import { parseMailbox } from '../mail/mailbox.js';
 
 /**
  * Express "trust proxy": false when clients connect directly; behind a load
@@ -79,11 +80,18 @@ export const envSchema = z
     /** Scheduled jobs (missed updates, photo cleanup, auto-absent). Off in tests. */
     JOBS_ENABLED: z.stringbool().default(true),
 
-    /** disabled: e-mail password reset is off (admins reset passwords). log: development only. */
-    MAIL_DRIVER: z.enum(['disabled', 'log', 'smtp']).default('disabled'),
+    /**
+     * disabled: e-mail password reset is off (admins reset passwords). log: development only.
+     * brevo: Brevo's HTTPS API, for hosts that block SMTP ports (Render's free plan).
+     */
+    MAIL_DRIVER: z
+      .enum(['disabled', 'log', 'smtp', 'brevo'])
+      .default('disabled'),
     MAIL_FROM: z.string().default('SiteWork <no-reply@sitework.example>'),
     /** e.g. smtps://user:password@smtp.example.com:465 */
     SMTP_URL: z.string().optional(),
+    /** Brevo → SMTP & API → API keys. Server only. */
+    BREVO_API_KEY: z.string().optional(),
   })
   .superRefine((env, ctx) => {
     const requireKeys = (keys: (keyof typeof env)[], reason: string) => {
@@ -115,6 +123,19 @@ export const envSchema = z
     }
     if (env.MAIL_DRIVER === 'smtp') {
       requireKeys(['SMTP_URL'], 'MAIL_DRIVER=smtp');
+    }
+    if (env.MAIL_DRIVER === 'brevo') {
+      requireKeys(['BREVO_API_KEY'], 'MAIL_DRIVER=brevo');
+      // Brevo only sends from an address verified in the account.
+      const sender = parseMailbox(env.MAIL_FROM);
+      if (!sender || sender.email.endsWith('.example')) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['MAIL_FROM'],
+          message:
+            'must be the sender verified in Brevo, e.g. "Company <you@gmail.com>"',
+        });
+      }
     }
     if (env.NODE_ENV === 'production') {
       const devOnly: [keyof typeof env, string][] = [

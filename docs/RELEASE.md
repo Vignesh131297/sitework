@@ -41,7 +41,7 @@ Set these on the host (see `backend/.env.example` for every option):
 | `JWT_SECRET`, `JWT_REFRESH_SECRET` | two different random strings of 64+ characters (`openssl rand -hex 32`). Changing them signs everyone out. |
 | `STORAGE_DRIVER` | `supabase`, plus `SUPABASE_URL`, `SUPABASE_SERVICE_KEY` (service role key; server only) and `SUPABASE_BUCKET` |
 | `PUSH_DRIVER` | `fcm`, plus `FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL`, `FIREBASE_PRIVATE_KEY` from a service-account JSON |
-| `MAIL_DRIVER` | `smtp` with `SMTP_URL` and `MAIL_FROM`, or `disabled` (admins then reset passwords) |
+| `MAIL_DRIVER` | `smtp` with `SMTP_URL` and `MAIL_FROM`; `brevo` with `BREVO_API_KEY` and `MAIL_FROM` where SMTP ports are blocked ([DEPLOY-FREE.md §5b](DEPLOY-FREE.md#5b-brevo-e-mailed-password-reset-codes-optional)); or `disabled` (admins then reset passwords) |
 | `TRUST_PROXY` | `1` when one load balancer or proxy sits in front, as on most hosts |
 | `JOBS_ENABLED` | `true` (safe on several instances: jobs take a database lock) |
 

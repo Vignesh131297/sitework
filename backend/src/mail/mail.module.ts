@@ -2,6 +2,7 @@ import { Global, Logger, Module } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { createTransport, type Transporter } from 'nodemailer';
 import type { Env } from '../config/env.js';
+import { parseMailbox, type Mailbox } from './mailbox.js';
 
 export interface MailMessage {
   to: string;
@@ -53,6 +54,50 @@ class SmtpMailSender extends MailSender {
   }
 }
 
+/**
+ * Brevo's transactional e-mail API, over HTTPS. Works where outgoing SMTP ports
+ * are blocked (e.g. Render's free plan). The sender must be verified in Brevo.
+ */
+export class BrevoMailSender extends MailSender {
+  readonly enabled = true;
+  private readonly sender: Mailbox;
+
+  constructor(
+    private readonly apiKey: string,
+    from: string,
+  ) {
+    super();
+    const sender = parseMailbox(from);
+    if (!sender) throw new Error('MAIL_FROM is not an e-mail address.');
+    this.sender = sender;
+  }
+
+  async send(message: MailMessage): Promise<void> {
+    const response = await fetch('https://api.brevo.com/v3/smtp/email', {
+      method: 'POST',
+      headers: {
+        'api-key': this.apiKey,
+        'content-type': 'application/json',
+        accept: 'application/json',
+      },
+      body: JSON.stringify({
+        sender: this.sender,
+        to: [{ email: message.to }],
+        subject: message.subject,
+        textContent: message.text,
+      }),
+      signal: AbortSignal.timeout(15_000),
+    });
+    if (!response.ok) {
+      // Brevo's error body names the problem (e.g. an unverified sender), never the key.
+      const detail = (await response.text().catch(() => '')).slice(0, 300);
+      throw new Error(
+        `Brevo refused the e-mail (${response.status}): ${detail}`,
+      );
+    }
+  }
+}
+
 @Global()
 @Module({
   providers: [
@@ -66,6 +111,11 @@ class SmtpMailSender extends MailSender {
           case 'smtp':
             return new SmtpMailSender(
               config.get('SMTP_URL', { infer: true }) ?? '',
+              config.get('MAIL_FROM', { infer: true }),
+            );
+          case 'brevo':
+            return new BrevoMailSender(
+              config.get('BREVO_API_KEY', { infer: true }) ?? '',
               config.get('MAIL_FROM', { infer: true }),
             );
           default:

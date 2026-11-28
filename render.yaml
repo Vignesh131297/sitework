@@ -37,9 +37,16 @@ services:
         value: sitework-private
       - key: PUSH_DRIVER
         value: fcm
-      # Free instances can't send mail (SMTP ports are blocked); admins reset passwords.
+      # E-mailed reset codes. Free instances block SMTP ports, so mail goes through
+      # Brevo's HTTPS API. All three are set in the dashboard (docs/DEPLOY-FREE.md):
+      # MAIL_DRIVER=brevo, BREVO_API_KEY, MAIL_FROM="Company <verified@sender>".
+      # Until then MAIL_DRIVER is unset (disabled) and admins reset passwords.
       - key: MAIL_DRIVER
-        value: disabled
+        sync: false
+      - key: BREVO_API_KEY
+        sync: false
+      - key: MAIL_FROM
+        sync: false
       # The shared admin's password can't be changed or reset while the app is being
       # tried out. Remove this entry to let it be changed again.
       - key: PASSWORD_LOCKED_PHONES

@@ -324,6 +324,26 @@ describe('Authentication (e2e)', () => {
       ]);
     });
 
+    it('says to ask an admin, and sends nothing, while e-mail is off', async () => {
+      await createUser(t.prisma, {
+        role: 'ENGINEER',
+        email: 'off@sitework.test',
+      });
+      t.mail.enabled = false;
+      try {
+        const reply = await t
+          .http()
+          .post('/api/v1/auth/forgot-password')
+          .send({ identifier: 'off@sitework.test' })
+          .expect(200);
+        expect(reply.body.data.message).toMatch(/ask your admin/i);
+        expect(reply.body.data.message).not.toMatch(/we've sent/i);
+        expect(t.mail.sent).toHaveLength(0);
+      } finally {
+        t.mail.enabled = true;
+      }
+    });
+
     it('e-mail reset code: one use, limited attempts, same reply for unknown accounts', async () => {
       const user = await createUser(t.prisma, {
         role: 'ENGINEER',
