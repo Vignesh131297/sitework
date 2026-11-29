@@ -1,4 +1,11 @@
-import { Global, Logger, Module } from '@nestjs/common';
+import {
+  Global,
+  Injectable,
+  Logger,
+  Module,
+  type OnApplicationBootstrap,
+  type OnModuleDestroy,
+} from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { createTransport, type Transporter } from 'nodemailer';
 import type { Env } from '../config/env.js';
@@ -14,6 +21,11 @@ export interface MailMessage {
 export abstract class MailSender {
   abstract readonly enabled: boolean;
   abstract send(message: MailMessage): Promise<void>;
+
+  /** Throws if the driver can't send (e.g. a rejected API key). */
+  check(): Promise<void> {
+    return Promise.resolve();
+  }
 }
 
 class DisabledMailSender extends MailSender {
@@ -75,11 +87,7 @@ export class BrevoMailSender extends MailSender {
   async send(message: MailMessage): Promise<void> {
     const response = await fetch('https://api.brevo.com/v3/smtp/email', {
       method: 'POST',
-      headers: {
-        'api-key': this.apiKey,
-        'content-type': 'application/json',
-        accept: 'application/json',
-      },
+      headers: { ...this.headers(), 'content-type': 'application/json' },
       body: JSON.stringify({
         sender: this.sender,
         to: [{ email: message.to }],
@@ -88,11 +96,60 @@ export class BrevoMailSender extends MailSender {
       }),
       signal: AbortSignal.timeout(15_000),
     });
-    if (!response.ok) {
-      // Brevo's error body names the problem (e.g. an unverified sender), never the key.
-      const detail = (await response.text().catch(() => '')).slice(0, 300);
-      throw new Error(
-        `Brevo refused the e-mail (${response.status}): ${detail}`,
+    if (!response.ok) await this.fail(response, 'refused the e-mail');
+  }
+
+  /** Any call counts as use: Brevo deletes keys left unused for 90 days. */
+  async check(): Promise<void> {
+    const response = await fetch('https://api.brevo.com/v3/account', {
+      headers: this.headers(),
+      signal: AbortSignal.timeout(15_000),
+    });
+    if (!response.ok) await this.fail(response, 'rejected the API key');
+  }
+
+  private headers(): Record<string, string> {
+    return { 'api-key': this.apiKey, accept: 'application/json' };
+  }
+
+  private async fail(response: Response, what: string): Promise<never> {
+    // Brevo's error body names the problem (e.g. an unverified sender), never the key.
+    const detail = (await response.text().catch(() => '')).slice(0, 300);
+    throw new Error(`Brevo ${what} (${response.status}): ${detail}`);
+  }
+}
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/**
+ * Checks the mail driver at start-up and then daily, so a bad key shows in the
+ * log before anyone asks for a code, and a Brevo key never sits unused long
+ * enough to be deleted (password resets can be months apart).
+ */
+@Injectable()
+export class MailCheck implements OnApplicationBootstrap, OnModuleDestroy {
+  private readonly logger = new Logger('Mail');
+  private timer?: NodeJS.Timeout;
+
+  constructor(private readonly mail: MailSender) {}
+
+  onApplicationBootstrap(): void {
+    void this.run();
+    this.timer = setInterval(() => void this.run(), DAY_MS);
+    this.timer.unref();
+  }
+
+  onModuleDestroy(): void {
+    clearInterval(this.timer);
+  }
+
+  async run(): Promise<void> {
+    try {
+      await this.mail.check();
+    } catch (error) {
+      this.logger.error(
+        { err: error },
+        'E-mail is not working: password reset codes will not arrive',
       );
     }
   }
@@ -123,6 +180,7 @@ export class BrevoMailSender extends MailSender {
         }
       },
     },
+    MailCheck,
   ],
   exports: [MailSender],
 })
