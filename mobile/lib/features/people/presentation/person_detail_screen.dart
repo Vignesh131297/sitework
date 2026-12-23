@@ -102,17 +102,18 @@ class _PersonDetailScreenState extends ConsumerState<PersonDetailScreen> {
     }
   }
 
-  Future<void> _unassign(PersonDetail person) async {
+  /// Takes them off one site; their other sites stay.
+  Future<void> _unassign(PersonDetail person, SiteRef site) async {
     final l10n = AppLocalizations.of(context);
     final confirmed = await showConfirmDialog(
       context,
       title: l10n.personUnassign,
-      message: l10n.personUnassignConfirm(person.name, person.assignment!.site.name),
+      message: l10n.personUnassignConfirm(person.name, site.name),
       confirmLabel: l10n.personUnassign,
       destructive: true,
     );
     if (!confirmed) return;
-    final done = await _run(() => ref.read(peopleRepositoryProvider).unassignStaff(person.id));
+    final done = await _run(() => ref.read(peopleRepositoryProvider).unassignStaff(person.id, siteId: site.id));
     if (done != null && mounted) showSnack(context, l10n.staffUnassigned(person.name));
   }
 
@@ -197,38 +198,39 @@ class _PersonDetailScreenState extends ConsumerState<PersonDetailScreen> {
 
   List<Widget> _staffSection(BuildContext context, PersonDetail person) {
     final l10n = AppLocalizations.of(context);
-    final assignment = person.assignment;
-    Future<void> assign() => showAssignStaffSheet(
+    // A labourer can work on several sites at once, each under its engineer.
+    final assignments = person.assignments.isNotEmpty ? person.assignments : [?person.assignment];
+    Future<void> addSite() => showAssignStaffSheet(
       context,
       staff: IdName(id: person.id, name: person.name),
-      currentSiteId: assignment?.site.id,
-      currentEngineerId: assignment?.engineer.id,
     );
     return [
       _Padded(SectionHeader(l10n.personAssignment)),
-      if (assignment == null)
-        ListTile(leading: const Icon(Icons.location_off_outlined), title: Text(l10n.personNotAssigned))
-      else
+      if (assignments.isEmpty)
+        ListTile(leading: const Icon(Icons.location_off_outlined), title: Text(l10n.personNotAssigned)),
+      for (final assignment in assignments)
         ListTile(
           leading: const Icon(Icons.apartment_outlined),
           title: Text(assignment.site.name),
           subtitle: Text(l10n.personSupervisedBy(assignment.engineer.name)),
           onTap: () => context.push(AppRoutes.adminSite(assignment.site.id)),
+          trailing: person.isActive
+              ? IconButton(
+                  tooltip: l10n.personUnassign,
+                  icon: const Icon(Icons.remove_circle_outline),
+                  onPressed: _busy ? null : () => _unassign(person, assignment.site),
+                )
+              : null,
         ),
       if (person.isActive)
         _Padded(
-          Wrap(
-            spacing: AppSpacing.sm,
-            runSpacing: AppSpacing.sm,
-            children: [
-              FilledButton.tonalIcon(
-                onPressed: _busy ? null : assign,
-                icon: const Icon(Icons.swap_horiz),
-                label: Text(assignment == null ? l10n.personAssign : l10n.personChangeAssignment),
-              ),
-              if (assignment != null)
-                OutlinedButton(onPressed: _busy ? null : () => _unassign(person), child: Text(l10n.personUnassign)),
-            ],
+          Align(
+            alignment: Alignment.centerLeft,
+            child: FilledButton.tonalIcon(
+              onPressed: _busy ? null : addSite,
+              icon: const Icon(Icons.add_business_outlined),
+              label: Text(assignments.isEmpty ? l10n.personAssign : l10n.personAddSite),
+            ),
           ),
         ),
     ];

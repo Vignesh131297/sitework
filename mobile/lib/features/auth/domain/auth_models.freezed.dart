@@ -1201,7 +1201,8 @@ $PersonRefCopyWith<$Res> get engineer {
 /// @nodoc
 mixin _$MeProfile {
 
- String get id; String get name; UserRole get role; String get phone; String? get email; String get employeeCode; Designation? get designation; String? get joiningDate; bool get mustChangePassword; StaffAssignmentInfo? get assignment; List<SiteRef> get sites;
+ String get id; String get name; UserRole get role; String get phone; String? get email; String get employeeCode; Designation? get designation; String? get joiningDate; bool get mustChangePassword; StaffAssignmentInfo? get assignment;/// Staff: every site they work on (the first is [assignment]).
+ List<StaffAssignmentInfo> get assignments; List<SiteRef> get sites;
 /// Create a copy of MeProfile
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -1215,20 +1216,20 @@ $MeProfileCopyWith<MeProfile> get copyWith => _$MeProfileCopyWithImpl<MeProfile>
 @override
 bool operator ==(Object other) {
   final _this = this as MeProfile;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is MeProfile&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.role, _this.role) || other.role == _this.role)&&(identical(other.phone, _this.phone) || other.phone == _this.phone)&&(identical(other.email, _this.email) || other.email == _this.email)&&(identical(other.employeeCode, _this.employeeCode) || other.employeeCode == _this.employeeCode)&&(identical(other.designation, _this.designation) || other.designation == _this.designation)&&(identical(other.joiningDate, _this.joiningDate) || other.joiningDate == _this.joiningDate)&&(identical(other.mustChangePassword, _this.mustChangePassword) || other.mustChangePassword == _this.mustChangePassword)&&(identical(other.assignment, _this.assignment) || other.assignment == _this.assignment)&&const DeepCollectionEquality().equals(other.sites, _this.sites));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is MeProfile&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.role, _this.role) || other.role == _this.role)&&(identical(other.phone, _this.phone) || other.phone == _this.phone)&&(identical(other.email, _this.email) || other.email == _this.email)&&(identical(other.employeeCode, _this.employeeCode) || other.employeeCode == _this.employeeCode)&&(identical(other.designation, _this.designation) || other.designation == _this.designation)&&(identical(other.joiningDate, _this.joiningDate) || other.joiningDate == _this.joiningDate)&&(identical(other.mustChangePassword, _this.mustChangePassword) || other.mustChangePassword == _this.mustChangePassword)&&(identical(other.assignment, _this.assignment) || other.assignment == _this.assignment)&&const DeepCollectionEquality().equals(other.assignments, _this.assignments)&&const DeepCollectionEquality().equals(other.sites, _this.sites));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as MeProfile;
-  return Object.hash(runtimeType,_this.id,_this.name,_this.role,_this.phone,_this.email,_this.employeeCode,_this.designation,_this.joiningDate,_this.mustChangePassword,_this.assignment,const DeepCollectionEquality().hash(_this.sites));
+  return Object.hash(runtimeType,_this.id,_this.name,_this.role,_this.phone,_this.email,_this.employeeCode,_this.designation,_this.joiningDate,_this.mustChangePassword,_this.assignment,const DeepCollectionEquality().hash(_this.assignments),const DeepCollectionEquality().hash(_this.sites));
 }
 
 @override
 String toString() {
   final _this = this as MeProfile;
-  return 'MeProfile(id: ${_this.id}, name: ${_this.name}, role: ${_this.role}, phone: ${_this.phone}, email: ${_this.email}, employeeCode: ${_this.employeeCode}, designation: ${_this.designation}, joiningDate: ${_this.joiningDate}, mustChangePassword: ${_this.mustChangePassword}, assignment: ${_this.assignment}, sites: ${_this.sites})';
+  return 'MeProfile(id: ${_this.id}, name: ${_this.name}, role: ${_this.role}, phone: ${_this.phone}, email: ${_this.email}, employeeCode: ${_this.employeeCode}, designation: ${_this.designation}, joiningDate: ${_this.joiningDate}, mustChangePassword: ${_this.mustChangePassword}, assignment: ${_this.assignment}, assignments: ${_this.assignments}, sites: ${_this.sites})';
 }
 
 
@@ -1239,7 +1240,7 @@ abstract mixin class $MeProfileCopyWith<$Res>  {
   factory $MeProfileCopyWith(MeProfile value, $Res Function(MeProfile) _then) = _$MeProfileCopyWithImpl;
 @useResult
 $Res call({
- String id, String name, UserRole role, String phone, String? email, String employeeCode, Designation? designation, String? joiningDate, bool mustChangePassword, StaffAssignmentInfo? assignment, List<SiteRef> sites
+ String id, String name, UserRole role, String phone, String? email, String employeeCode, Designation? designation, String? joiningDate, bool mustChangePassword, StaffAssignmentInfo? assignment, List<StaffAssignmentInfo> assignments, List<SiteRef> sites
 });
 
 
@@ -1256,7 +1257,7 @@ class _$MeProfileCopyWithImpl<$Res>
 
 /// Create a copy of MeProfile
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? name = null,Object? role = null,Object? phone = null,Object? email = freezed,Object? employeeCode = null,Object? designation = freezed,Object? joiningDate = freezed,Object? mustChangePassword = null,Object? assignment = freezed,Object? sites = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? name = null,Object? role = null,Object? phone = null,Object? email = freezed,Object? employeeCode = null,Object? designation = freezed,Object? joiningDate = freezed,Object? mustChangePassword = null,Object? assignment = freezed,Object? assignments = null,Object? sites = null,}) {
   return _then(MeProfile(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
@@ -1268,7 +1269,8 @@ as String,designation: freezed == designation ? _self.designation : designation 
 as Designation?,joiningDate: freezed == joiningDate ? _self.joiningDate : joiningDate // ignore: cast_nullable_to_non_nullable
 as String?,mustChangePassword: null == mustChangePassword ? _self.mustChangePassword : mustChangePassword // ignore: cast_nullable_to_non_nullable
 as bool,assignment: freezed == assignment ? _self.assignment : assignment // ignore: cast_nullable_to_non_nullable
-as StaffAssignmentInfo?,sites: null == sites ? _self.sites : sites // ignore: cast_nullable_to_non_nullable
+as StaffAssignmentInfo?,assignments: null == assignments ? _self.assignments : assignments // ignore: cast_nullable_to_non_nullable
+as List<StaffAssignmentInfo>,sites: null == sites ? _self.sites : sites // ignore: cast_nullable_to_non_nullable
 as List<SiteRef>,
   ));
 }
@@ -1366,10 +1368,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String name,  UserRole role,  String phone,  String? email,  String employeeCode,  Designation? designation,  String? joiningDate,  bool mustChangePassword,  StaffAssignmentInfo? assignment,  List<SiteRef> sites)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String name,  UserRole role,  String phone,  String? email,  String employeeCode,  Designation? designation,  String? joiningDate,  bool mustChangePassword,  StaffAssignmentInfo? assignment,  List<StaffAssignmentInfo> assignments,  List<SiteRef> sites)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _MeProfile() when $default != null:
-return $default(_that.id,_that.name,_that.role,_that.phone,_that.email,_that.employeeCode,_that.designation,_that.joiningDate,_that.mustChangePassword,_that.assignment,_that.sites);case _:
+return $default(_that.id,_that.name,_that.role,_that.phone,_that.email,_that.employeeCode,_that.designation,_that.joiningDate,_that.mustChangePassword,_that.assignment,_that.assignments,_that.sites);case _:
   return orElse();
 
 }
@@ -1387,10 +1389,10 @@ return $default(_that.id,_that.name,_that.role,_that.phone,_that.email,_that.emp
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String name,  UserRole role,  String phone,  String? email,  String employeeCode,  Designation? designation,  String? joiningDate,  bool mustChangePassword,  StaffAssignmentInfo? assignment,  List<SiteRef> sites)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String name,  UserRole role,  String phone,  String? email,  String employeeCode,  Designation? designation,  String? joiningDate,  bool mustChangePassword,  StaffAssignmentInfo? assignment,  List<StaffAssignmentInfo> assignments,  List<SiteRef> sites)  $default,) {final _that = this;
 switch (_that) {
 case _MeProfile():
-return $default(_that.id,_that.name,_that.role,_that.phone,_that.email,_that.employeeCode,_that.designation,_that.joiningDate,_that.mustChangePassword,_that.assignment,_that.sites);case _:
+return $default(_that.id,_that.name,_that.role,_that.phone,_that.email,_that.employeeCode,_that.designation,_that.joiningDate,_that.mustChangePassword,_that.assignment,_that.assignments,_that.sites);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -1407,10 +1409,10 @@ return $default(_that.id,_that.name,_that.role,_that.phone,_that.email,_that.emp
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String name,  UserRole role,  String phone,  String? email,  String employeeCode,  Designation? designation,  String? joiningDate,  bool mustChangePassword,  StaffAssignmentInfo? assignment,  List<SiteRef> sites)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String name,  UserRole role,  String phone,  String? email,  String employeeCode,  Designation? designation,  String? joiningDate,  bool mustChangePassword,  StaffAssignmentInfo? assignment,  List<StaffAssignmentInfo> assignments,  List<SiteRef> sites)?  $default,) {final _that = this;
 switch (_that) {
 case _MeProfile() when $default != null:
-return $default(_that.id,_that.name,_that.role,_that.phone,_that.email,_that.employeeCode,_that.designation,_that.joiningDate,_that.mustChangePassword,_that.assignment,_that.sites);case _:
+return $default(_that.id,_that.name,_that.role,_that.phone,_that.email,_that.employeeCode,_that.designation,_that.joiningDate,_that.mustChangePassword,_that.assignment,_that.assignments,_that.sites);case _:
   return null;
 
 }
@@ -1422,7 +1424,7 @@ return $default(_that.id,_that.name,_that.role,_that.phone,_that.email,_that.emp
 @JsonSerializable()
 
 class _MeProfile extends MeProfile {
-  const _MeProfile({required this.id, required this.name, required this.role, required this.phone, this.email, required this.employeeCode, this.designation, this.joiningDate, required this.mustChangePassword, this.assignment,  List<SiteRef> sites = const <SiteRef>[]}): _sites = sites,super._();
+  const _MeProfile({required this.id, required this.name, required this.role, required this.phone, this.email, required this.employeeCode, this.designation, this.joiningDate, required this.mustChangePassword, this.assignment,  List<StaffAssignmentInfo> assignments = const <StaffAssignmentInfo>[],  List<SiteRef> sites = const <SiteRef>[]}): _assignments = assignments,_sites = sites,super._();
   factory _MeProfile.fromJson(Map<String, dynamic> json) => _$MeProfileFromJson(json);
 
 @override final  String id;
@@ -1435,6 +1437,15 @@ class _MeProfile extends MeProfile {
 @override final  String? joiningDate;
 @override final  bool mustChangePassword;
 @override final  StaffAssignmentInfo? assignment;
+/// Staff: every site they work on (the first is [assignment]).
+ final  List<StaffAssignmentInfo> _assignments;
+/// Staff: every site they work on (the first is [assignment]).
+@override@JsonKey() List<StaffAssignmentInfo> get assignments {
+  if (_assignments is EqualUnmodifiableListView) return _assignments;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_assignments);
+}
+
  final  List<SiteRef> _sites;
 @override@JsonKey() List<SiteRef> get sites {
   if (_sites is EqualUnmodifiableListView) return _sites;
@@ -1456,18 +1467,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _MeProfile&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.role, role) || other.role == role)&&(identical(other.phone, phone) || other.phone == phone)&&(identical(other.email, email) || other.email == email)&&(identical(other.employeeCode, employeeCode) || other.employeeCode == employeeCode)&&(identical(other.designation, designation) || other.designation == designation)&&(identical(other.joiningDate, joiningDate) || other.joiningDate == joiningDate)&&(identical(other.mustChangePassword, mustChangePassword) || other.mustChangePassword == mustChangePassword)&&(identical(other.assignment, assignment) || other.assignment == assignment)&&const DeepCollectionEquality().equals(other.sites, _sites));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _MeProfile&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.role, role) || other.role == role)&&(identical(other.phone, phone) || other.phone == phone)&&(identical(other.email, email) || other.email == email)&&(identical(other.employeeCode, employeeCode) || other.employeeCode == employeeCode)&&(identical(other.designation, designation) || other.designation == designation)&&(identical(other.joiningDate, joiningDate) || other.joiningDate == joiningDate)&&(identical(other.mustChangePassword, mustChangePassword) || other.mustChangePassword == mustChangePassword)&&(identical(other.assignment, assignment) || other.assignment == assignment)&&const DeepCollectionEquality().equals(other.assignments, _assignments)&&const DeepCollectionEquality().equals(other.sites, _sites));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,name,role,phone,email,employeeCode,designation,joiningDate,mustChangePassword,assignment,const DeepCollectionEquality().hash(_sites));
+    return Object.hash(runtimeType,id,name,role,phone,email,employeeCode,designation,joiningDate,mustChangePassword,assignment,const DeepCollectionEquality().hash(_assignments),const DeepCollectionEquality().hash(_sites));
 }
 
 @override
 String toString() {
-    return 'MeProfile(id: $id, name: $name, role: $role, phone: $phone, email: $email, employeeCode: $employeeCode, designation: $designation, joiningDate: $joiningDate, mustChangePassword: $mustChangePassword, assignment: $assignment, sites: $sites)';
+    return 'MeProfile(id: $id, name: $name, role: $role, phone: $phone, email: $email, employeeCode: $employeeCode, designation: $designation, joiningDate: $joiningDate, mustChangePassword: $mustChangePassword, assignment: $assignment, assignments: $assignments, sites: $sites)';
 }
 
 
@@ -1478,7 +1489,7 @@ abstract mixin class _$MeProfileCopyWith<$Res> implements $MeProfileCopyWith<$Re
   factory _$MeProfileCopyWith(_MeProfile value, $Res Function(_MeProfile) _then) = __$MeProfileCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String name, UserRole role, String phone, String? email, String employeeCode, Designation? designation, String? joiningDate, bool mustChangePassword, StaffAssignmentInfo? assignment, List<SiteRef> sites
+ String id, String name, UserRole role, String phone, String? email, String employeeCode, Designation? designation, String? joiningDate, bool mustChangePassword, StaffAssignmentInfo? assignment, List<StaffAssignmentInfo> assignments, List<SiteRef> sites
 });
 
 
@@ -1495,7 +1506,7 @@ class __$MeProfileCopyWithImpl<$Res>
 
 /// Create a copy of MeProfile
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? name = null,Object? role = null,Object? phone = null,Object? email = freezed,Object? employeeCode = null,Object? designation = freezed,Object? joiningDate = freezed,Object? mustChangePassword = null,Object? assignment = freezed,Object? sites = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? name = null,Object? role = null,Object? phone = null,Object? email = freezed,Object? employeeCode = null,Object? designation = freezed,Object? joiningDate = freezed,Object? mustChangePassword = null,Object? assignment = freezed,Object? assignments = null,Object? sites = null,}) {
   return _then(_MeProfile(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
@@ -1507,7 +1518,8 @@ as String,designation: freezed == designation ? _self.designation : designation 
 as Designation?,joiningDate: freezed == joiningDate ? _self.joiningDate : joiningDate // ignore: cast_nullable_to_non_nullable
 as String?,mustChangePassword: null == mustChangePassword ? _self.mustChangePassword : mustChangePassword // ignore: cast_nullable_to_non_nullable
 as bool,assignment: freezed == assignment ? _self.assignment : assignment // ignore: cast_nullable_to_non_nullable
-as StaffAssignmentInfo?,sites: null == sites ? _self._sites : sites // ignore: cast_nullable_to_non_nullable
+as StaffAssignmentInfo?,assignments: null == assignments ? _self._assignments : assignments // ignore: cast_nullable_to_non_nullable
+as List<StaffAssignmentInfo>,sites: null == sites ? _self._sites : sites // ignore: cast_nullable_to_non_nullable
 as List<SiteRef>,
   ));
 }

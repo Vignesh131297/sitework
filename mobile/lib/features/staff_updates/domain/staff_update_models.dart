@@ -80,7 +80,9 @@ abstract class SlotUpdateRef with _$SlotUpdateRef {
   factory SlotUpdateRef.fromJson(Map<String, dynamic> json) => _$SlotUpdateRefFromJson(json);
 }
 
-/// One of the day's three slots, as judged by the server clock.
+/// One of the day's photos, as judged by the server clock: the three timed
+/// slots, or the check-in and check-out photos (start = end = when that
+/// happened, or midnight before it has).
 @freezed
 abstract class DaySlot with _$DaySlot {
   const factory DaySlot({
@@ -123,6 +125,8 @@ abstract class TodayAssignment with _$TodayAssignment {
 @freezed
 abstract class FieldRules with _$FieldRules {
   const factory FieldRules({
+    /// Older servers only had timed slots.
+    @Default(PhotoMode.slots) PhotoMode photoMode,
     required bool requireCheckIn,
     required bool allowGallery,
     required bool locationRequired,
@@ -143,7 +147,14 @@ abstract class StaffToday with _$StaffToday {
     required String date,
     required bool isWorkingDay,
     String? holiday,
+
+    /// The site of the current shift; before check-in, the first of their sites.
     TodayAssignment? assignment,
+
+    /// Every site they work on; with more than one they choose at check-in.
+    @Default(<TodayAssignment>[]) List<TodayAssignment> assignments,
+
+    /// Today's record, or last night's shift until it is checked out.
     AttendanceRecord? attendance,
     required List<DaySlot> slots,
     required FieldRules rules,
@@ -155,4 +166,10 @@ abstract class StaffToday with _$StaffToday {
 
   bool get checkedIn => attendance?.checkInAt != null;
   bool get checkedOut => attendance?.checkOutAt != null;
+
+  /// A photo at check-in and check-out instead of timed slots.
+  bool get shiftPhotos => rules.photoMode == PhotoMode.checkInOut;
+
+  /// The day the current shift belongs to: yesterday for a night shift.
+  String get shiftDate => attendance?.workDate ?? date;
 }

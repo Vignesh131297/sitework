@@ -811,7 +811,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get personSupervises => 'इनके अधीन';
 
   @override
-  String get personAssignment => 'साइट और इंजीनियर';
+  String get personAssignment => 'साइटें और इंजीनियर';
 
   @override
   String get personNotAssigned => 'किसी साइट पर नहीं लगाया';
@@ -896,7 +896,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get fieldStaffMember => 'स्टाफ सदस्य';
 
   @override
-  String get assignNoUnassignedStaff => 'सभी पहले से किसी साइट पर लगे हैं। लोग में जाकर नया स्टाफ जोड़ें।';
+  String get assignNoUnassignedStaff => 'सभी पहले से इस साइट पर हैं। लोग में जाकर नया स्टाफ जोड़ें।';
 
   @override
   String get engineerEdit => 'इंजीनियर बदलें';
@@ -3158,4 +3158,56 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get requestKindFoodHintEngineer => 'आपके या आपकी साइट के मज़दूर के लिए खाना';
+
+  @override
+  String get slotCheckIn => 'चेक इन';
+
+  @override
+  String get slotCheckOut => 'चेक आउट';
+
+  @override
+  String get shiftPhotosTitle => 'चेक इन और चेक आउट की फ़ोटो';
+
+  @override
+  String get shiftPhotoWhenCheckIn => 'चेक इन करते समय ली जाती है।';
+
+  @override
+  String get shiftPhotoWhenCheckOut => 'चेक आउट करते समय ली जाती है।';
+
+  @override
+  String get shiftPhotoNotSent => 'फ़ोटो नहीं भेजी गई। कृपया अभी लें।';
+
+  @override
+  String get shiftNoteLabel => 'नोट (वैकल्पिक)';
+
+  @override
+  String get shiftChooseSite => 'अभी आप किस साइट पर काम कर रहे हैं?';
+
+  @override
+  String get shiftChooseSiteRequired => 'पहले साइट चुनें।';
+
+  @override
+  String get shiftSendPhoto => 'फ़ोटो भेजें';
+
+  @override
+  String get shiftPhotoNeeded => 'चेक इन या चेक आउट के लिए फ़ोटो लें।';
+
+  @override
+  String get staffYourSites => 'आपकी साइटें';
+
+  @override
+  String get attendanceSinceYesterday => 'कल से (रात का काम)';
+
+  @override
+  String get personAddSite => 'एक और साइट जोड़ें';
+
+  @override
+  String attendanceAtSite(String site) {
+    return '$site पर';
+  }
+
+  @override
+  String boardElsewhere(String site) {
+    return 'आज $site पर';
+  }
 }

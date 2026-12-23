@@ -76,11 +76,15 @@ export interface PersonSummary {
   staffCount: number;
   /** Godown managers: the godowns they run. */
   godowns: { id: string; name: string }[];
-  /** Staff: current site and responsible engineer. */
-  assignment: {
-    site: { id: string; code: string; name: string };
-    engineer: { id: string; name: string };
-  } | null;
+  /** Staff: the first of their sites and its responsible engineer (older apps read this). */
+  assignment: StaffSiteSummary | null;
+  /** Staff: every site they work on, each with its responsible engineer. */
+  assignments: StaffSiteSummary[];
+}
+
+export interface StaffSiteSummary {
+  site: { id: string; code: string; name: string };
+  engineer: { id: string; name: string };
 }
 
 export interface PersonDetail extends PersonSummary {
@@ -119,11 +123,12 @@ const PERSON_SELECT = {
     select: { site: { select: { id: true, code: true, name: true } } },
     orderBy: { site: { name: 'asc' } },
   },
-  staffAssignment: {
+  staffAssignments: {
     select: {
       site: { select: { id: true, code: true, name: true } },
       engineer: { select: { id: true, name: true } },
     },
+    orderBy: [{ assignedAt: 'asc' }, { siteId: 'asc' }],
   },
   godownAssignments: {
     select: { godown: { select: { id: true, name: true } } },
@@ -157,14 +162,14 @@ export class PeopleService {
         query.designation ? { designation: query.designation } : {},
         query.siteId
           ? role === 'STAFF'
-            ? { staffAssignment: { siteId: query.siteId } }
+            ? { staffAssignments: { some: { siteId: query.siteId } } }
             : { engineerAssignments: { some: { siteId: query.siteId } } }
           : {},
         query.engineerId && role === 'STAFF'
-          ? { staffAssignment: { engineerId: query.engineerId } }
+          ? { staffAssignments: { some: { engineerId: query.engineerId } } }
           : {},
         query.unassigned === 'true' && role === 'STAFF'
-          ? { staffAssignment: { is: null } }
+          ? { staffAssignments: { none: {} } }
           : {},
         term
           ? {
@@ -361,7 +366,7 @@ export class PeopleService {
       where: {
         id: staffId,
         role: 'STAFF',
-        staffAssignment: { siteId },
+        staffAssignments: { some: { siteId } },
       },
       select: { appAccess: true },
     });
@@ -374,7 +379,9 @@ export class PeopleService {
       );
     }
     await this.prisma.$transaction(async (tx) => {
-      await this.assignments.unassignStaff(actor.id, staffId, tx);
+      await this.assignments.unassignStaff(actor.id, staffId, tx, siteId);
+      // Still on another site (an admin put them there): only this site lets them go.
+      if (await tx.staffAssignment.count({ where: { staffId } })) return;
       await this.vehicles.releaseHolder(actor.id, staffId, tx);
       await tx.user.update({
         where: { id: staffId },
@@ -551,7 +558,12 @@ export class PeopleService {
     return this.get(actor, 'STAFF', staffId);
   }
 
-  async unassignStaff(actor: AuthUser, staffId: string): Promise<PersonDetail> {
+  /** Off one site, or off every site when siteId is left out. */
+  async unassignStaff(
+    actor: AuthUser,
+    staffId: string,
+    siteId?: string,
+  ): Promise<PersonDetail> {
     if (
       !(await this.prisma.user.findFirst({
         where: { id: staffId, role: 'STAFF' },
@@ -559,7 +571,7 @@ export class PeopleService {
     ) {
       throw notFound('staff member');
     }
-    await this.assignments.unassignStaff(actor.id, staffId);
+    await this.assignments.unassignStaff(actor.id, staffId, undefined, siteId);
     return this.get(actor, 'STAFF', staffId);
   }
 
@@ -694,11 +706,7 @@ function toSummary(row: PersonRow): PersonSummary {
     sites: row.engineerAssignments.map((a) => a.site),
     staffCount: row._count.supervisedStaff,
     godowns: row.godownAssignments.map((a) => a.godown),
-    assignment: row.staffAssignment
-      ? {
-          site: row.staffAssignment.site,
-          engineer: row.staffAssignment.engineer,
-        }
-      : null,
+    assignment: row.staffAssignments[0] ?? null,
+    assignments: row.staffAssignments,
   };
 }

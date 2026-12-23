@@ -59,6 +59,9 @@ enum TimeSlot {
   MORNING
   AFTERNOON
   EVENING
+  /// The photo taken when a labourer checks in, and when they check out.
+  CHECK_IN
+  CHECK_OUT
 }
 
 enum ImageStatus {
@@ -262,7 +265,7 @@ model User {
   sitesCreated                Site[]                 @relation("SiteCreatedBy")
   engineerAssignments         EngineerAssignment[]   @relation("EngineerAssignmentEngineer")
   engineerAssignmentsMade     EngineerAssignment[]   @relation("EngineerAssignmentAssignedBy")
-  staffAssignment             StaffAssignment?       @relation("StaffAssignmentStaff")
+  staffAssignments            StaffAssignment[]      @relation("StaffAssignmentStaff")
   supervisedStaff             StaffAssignment[]      @relation("StaffAssignmentEngineer")
   staffAssignmentsMade        StaffAssignment[]      @relation("StaffAssignmentAssignedBy")
   assignmentHistory           AssignmentHistory[]    @relation("AssignmentHistoryUser")
@@ -445,10 +448,11 @@ model EngineerAssignment {
   @@map("engineer_assignments")
 }
 
-/// Current staff assignment: one per staff member. Ended assignments move to assignment_history.
+/// Current staff assignments: a labourer may work on several sites at once, and
+/// picks the site each day at check-in. Ended assignments move to assignment_history.
 model StaffAssignment {
   id           String   @id @default(uuid(7)) @db.Uuid
-  staffId      String   @unique @map("staff_id") @db.Uuid
+  staffId      String   @map("staff_id") @db.Uuid
   siteId       String   @map("site_id") @db.Uuid
   /// Responsible engineer: the one who must view this staff member's photos.
   engineerId   String   @map("engineer_id") @db.Uuid
@@ -466,6 +470,7 @@ model StaffAssignment {
   /// so an engineer can't be removed from a site while they still have staff there.
   engineerAssignment EngineerAssignment @relation(fields: [siteId, engineerId], references: [siteId, engineerId], onDelete: Restrict)
 
+  @@unique([staffId, siteId])
   @@index([siteId, engineerId])
   @@index([engineerId])
   @@map("staff_assignments")

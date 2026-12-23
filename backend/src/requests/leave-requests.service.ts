@@ -28,6 +28,7 @@ import {
 import { NotificationsService } from '../notifications/notifications.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { CalendarService } from '../settings/calendar.service.js';
+import { pickStaffSite } from '../sites/staff-sites.js';
 import {
   alreadyDecided,
   forbidden,
@@ -163,9 +164,8 @@ export class LeaveRequestsService {
 
     let site: { id: string; name: string } | null = null;
     if (user.role === 'STAFF') {
-      const assignment = await this.prisma.staffAssignment.findUnique({
-        where: { staffId: user.id },
-        select: { site: { select: { id: true, name: true } } },
+      const assignment = await pickStaffSite(this.prisma, user.id, {
+        workDate: toDbDate(today),
       });
       if (!assignment) {
         throw badRequest(
@@ -173,7 +173,7 @@ export class LeaveRequestsService {
           'You are not assigned to a site yet. Please contact your engineer.',
         );
       }
-      site = assignment.site;
+      site = { id: assignment.site.id, name: assignment.site.name };
     }
     const overlap = await this.prisma.leaveRequest.findFirst({
       where: {

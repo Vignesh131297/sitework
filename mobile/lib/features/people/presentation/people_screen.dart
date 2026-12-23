@@ -198,7 +198,9 @@ class PersonCard extends StatelessWidget {
       UserRole.staff => [
         p.employeeCode,
         ?p.designation?.label(l10n),
-        p.assignment?.site.name ?? l10n.personNotAssigned,
+        p.assignments.isNotEmpty
+            ? p.assignments.map((a) => a.site.name).join(', ')
+            : p.assignment?.site.name ?? l10n.personNotAssigned,
       ],
       UserRole.engineer => [p.employeeCode, l10n.siteCount(p.sites.length), l10n.staffCount(p.staffCount)],
       UserRole.godownManager => [

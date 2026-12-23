@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/data/revision.dart';
@@ -8,6 +9,7 @@ import '../../../core/location/location_messages.dart';
 import '../../../core/location/location_service.dart';
 import '../../../core/models/enums.dart';
 import '../../../core/network/app_exception.dart';
+import '../../../core/routing/app_routes.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/confirm_dialog.dart';
@@ -18,7 +20,8 @@ import '../data/attendance_repository.dart';
 import '../domain/attendance_models.dart';
 
 /// Today's check-in and check-out for a staff member. The server records the
-/// time; the phone only sends where it is (or why it can't tell).
+/// time; the phone only sends where it is (or why it can't tell). With photos
+/// at check-in and check-out, the buttons open the camera first.
 class AttendanceCard extends ConsumerStatefulWidget {
   const AttendanceCard({super.key, required this.today});
 
@@ -65,8 +68,38 @@ class _AttendanceCardState extends ConsumerState<AttendanceCard> {
     }
   }
 
+  /// Check-in without a photo (timed-slot mode); someone on several sites
+  /// says which one first.
+  Future<void> _checkIn() async {
+    final l10n = AppLocalizations.of(context);
+    final sites = widget.today.assignments;
+    String? siteId;
+    if (sites.length > 1) {
+      siteId = await showDialog<String>(
+        context: context,
+        builder: (context) => SimpleDialog(
+          title: Text(l10n.shiftChooseSite),
+          children: [
+            for (final a in sites)
+              SimpleDialogOption(onPressed: () => Navigator.of(context).pop(a.site.id), child: Text(a.site.name)),
+          ],
+        ),
+      );
+      if (siteId == null || !mounted) return;
+    }
+    await _run(
+      (location) => ref.read(attendanceRepositoryProvider).checkIn(location, siteId: siteId),
+      l10n.checkInDone,
+    );
+  }
+
   Future<void> _checkOut() async {
     final l10n = AppLocalizations.of(context);
+    // The check-out screen (photo, then "Check out") is the confirmation.
+    if (widget.today.shiftPhotos) {
+      await context.push(AppRoutes.staffCapture(TimeSlot.checkOut));
+      return;
+    }
     final confirmed = await showConfirmDialog(
       context,
       title: l10n.checkOutConfirmTitle,
@@ -87,6 +120,9 @@ class _AttendanceCardState extends ConsumerState<AttendanceCard> {
     final lines = <Widget>[];
     if (record?.checkInAt != null) {
       lines.add(Text(l10n.checkedInAt(formatTime(record!.checkInAt!)), style: theme.textTheme.titleMedium));
+      // Night work: still on the shift that began yesterday.
+      if (record.workDate != today.date) lines.add(Text(l10n.attendanceSinceYesterday));
+      if (today.assignments.length > 1) lines.add(Text(l10n.attendanceAtSite(record.site.name)));
     } else {
       lines.add(
         Text(today.isWorkingDay ? l10n.notCheckedInYet : l10n.checkInNotToday, style: theme.textTheme.titleMedium),
@@ -123,13 +159,15 @@ class _AttendanceCardState extends ConsumerState<AttendanceCard> {
                     ? FilledButton.icon(
                         onPressed: _busy
                             ? null
-                            : () => _run(ref.read(attendanceRepositoryProvider).checkIn, l10n.checkInDone),
-                        icon: const Icon(Icons.login),
+                            : today.shiftPhotos
+                            ? () => context.push(AppRoutes.staffCapture(TimeSlot.checkIn))
+                            : _checkIn,
+                        icon: Icon(today.shiftPhotos ? Icons.photo_camera_outlined : Icons.login),
                         label: Text(l10n.checkIn),
                       )
                     : OutlinedButton.icon(
                         onPressed: _busy ? null : _checkOut,
-                        icon: const Icon(Icons.logout),
+                        icon: Icon(today.shiftPhotos ? Icons.photo_camera_outlined : Icons.logout),
                         label: Text(l10n.checkOut),
                       ),
               ),

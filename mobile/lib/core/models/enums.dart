@@ -32,9 +32,29 @@ enum Designation {
 enum TimeSlot {
   morning('MORNING'),
   afternoon('AFTERNOON'),
-  evening('EVENING');
+  evening('EVENING'),
+
+  /// The photo taken when checking in (the default photo mode).
+  checkIn('CHECK_IN'),
+
+  /// The photo taken when checking out.
+  checkOut('CHECK_OUT');
 
   const TimeSlot(this.apiValue);
+  final String apiValue;
+
+  /// Taken at check-in or check-out instead of in a timed window.
+  bool get isShiftPhoto => this == checkIn || this == checkOut;
+}
+
+/// How staff send photos: one at check-in and one at check-out (the default),
+/// or the old Morning / Afternoon / Evening windows.
+@JsonEnum(valueField: 'apiValue')
+enum PhotoMode {
+  checkInOut('CHECK_IN_OUT'),
+  slots('SLOTS');
+
+  const PhotoMode(this.apiValue);
   final String apiValue;
 }
 

@@ -32,6 +32,7 @@ import { PrismaService } from '../prisma/prisma.service.js';
 import { staffOnLeave } from '../requests/request-common.js';
 import { CalendarService } from '../settings/calendar.service.js';
 import { SettingsService } from '../settings/settings.service.js';
+import { pickStaffSite, staffSites } from '../sites/staff-sites.js';
 import type {
   AttendanceQueryDto,
   CorrectAttendanceDto,
@@ -41,6 +42,13 @@ import type {
 
 /** How many days back an engineer may record local labour's attendance. */
 export const LOCAL_ATTENDANCE_DAYS_BACK = 7;
+
+/**
+ * A shift checked in on one day can be checked out after midnight (night work)
+ * for this long after check-in. Past it, a forgotten check-out stays open for an
+ * admin to correct, and the next check-in starts a new day.
+ */
+export const MAX_SHIFT_HOURS = 20;
 
 export interface AttendanceView {
   id: string;
@@ -76,10 +84,14 @@ export class AttendanceService {
     private readonly clock: Clock,
   ) {}
 
-  /** Staff check-in for today (server clock). Late after shift start + allowance. */
+  /**
+   * Staff check-in for today (server clock). Late after shift start + allowance.
+   * Someone on several sites says which one they are at.
+   */
   async checkIn(
     user: AuthUser,
     reported: ReportedLocation,
+    siteId?: string,
     now = this.clock.now(),
   ): Promise<AttendanceView> {
     const settings = await this.settings.getAll();
@@ -91,26 +103,35 @@ export class AttendanceService {
         'Today is not a working day.',
       );
     }
-    const assignment = await this.prisma.staffAssignment.findUnique({
-      where: { staffId: user.id },
-      select: {
-        site: {
-          select: {
-            id: true,
-            latitude: true,
-            longitude: true,
-            geofenceRadiusM: true,
-          },
-        },
-      },
-    });
-    if (!assignment) {
+    const sites = await staffSites(this.prisma, user.id);
+    if (sites.length === 0) {
       throw badRequest(
         ErrorCode.NOT_ASSIGNED_TO_SITE,
         'You are not assigned to a site yet. Please contact your engineer.',
       );
     }
+    const assignment = siteId
+      ? sites.find((s) => s.siteId === siteId)
+      : sites.length === 1
+        ? sites[0]
+        : undefined;
+    if (!assignment) {
+      throw badRequest(
+        ErrorCode.VALIDATION_FAILED,
+        siteId
+          ? 'You are not assigned to that site.'
+          : 'Choose the site you are working at today.',
+        'siteId',
+      );
+    }
     const workDate = toDbDate(date);
+    const shift = await this.currentShift(user.id, date, now);
+    if (shift && fromDbDate(shift.workDate) !== date) {
+      throw conflict(
+        ErrorCode.ALREADY_CHECKED_IN,
+        `You are still checked in since ${formatTime(shift.checkInAt!, zone)} yesterday. Please check out first.`,
+      );
+    }
     const existing = await this.prisma.attendance.findUnique({
       where: { staffId_workDate: { staffId: user.id, workDate } },
     });
@@ -163,7 +184,10 @@ export class AttendanceService {
     }
   }
 
-  /** Check-out never blocks on location (people must be able to leave). */
+  /**
+   * Check-out never blocks on location (people must be able to leave). A shift
+   * started yesterday can still be closed after midnight (night work).
+   */
   async checkOut(
     user: AuthUser,
     reported: ReportedLocation,
@@ -171,16 +195,21 @@ export class AttendanceService {
   ): Promise<AttendanceView> {
     const settings = await this.settings.getAll();
     const date = businessDate(now, settings.business.timeZone);
-    const record = await this.prisma.attendance.findUnique({
-      where: {
-        staffId_workDate: { staffId: user.id, workDate: toDbDate(date) },
-      },
-      include: {
-        site: {
-          select: { latitude: true, longitude: true, geofenceRadiusM: true },
-        },
-      },
-    });
+    const shift = await this.currentShift(user.id, date, now);
+    const record = shift
+      ? await this.prisma.attendance.findUnique({
+          where: { id: shift.id },
+          include: {
+            site: {
+              select: {
+                latitude: true,
+                longitude: true,
+                geofenceRadiusM: true,
+              },
+            },
+          },
+        })
+      : null;
     if (!record?.checkInAt)
       throw badRequest(
         ErrorCode.NOT_CHECKED_IN,
@@ -218,12 +247,59 @@ export class AttendanceService {
     return toView(row);
   }
 
-  async today(staffId: string, date: string): Promise<AttendanceView | null> {
+  /** Today's record, or yesterday's shift while it is still open (night work). */
+  async today(
+    staffId: string,
+    date: string,
+    now = this.clock.now(),
+  ): Promise<AttendanceView | null> {
+    const shift = await this.currentShift(staffId, date, now);
     const row = await this.prisma.attendance.findUnique({
-      where: { staffId_workDate: { staffId, workDate: toDbDate(date) } },
+      where: shift
+        ? { id: shift.id }
+        : { staffId_workDate: { staffId, workDate: toDbDate(date) } },
       include: VIEW_INCLUDE,
     });
     return row ? toView(row) : null;
+  }
+
+  /**
+   * The shift a staff member is in now: today's, once checked in; otherwise
+   * yesterday's if it is still open and began less than MAX_SHIFT_HOURS ago.
+   */
+  async currentShift(
+    staffId: string,
+    date: string,
+    now: Date,
+  ): Promise<{
+    id: string;
+    workDate: Date;
+    siteId: string;
+    checkInAt: Date | null;
+  } | null> {
+    const days = await this.prisma.attendance.findMany({
+      where: {
+        staffId,
+        workDate: { in: [toDbDate(date), toDbDate(addDays(date, -1))] },
+        checkInAt: { not: null },
+      },
+      select: {
+        id: true,
+        workDate: true,
+        siteId: true,
+        checkInAt: true,
+        checkOutAt: true,
+      },
+      orderBy: { workDate: 'desc' },
+    });
+    const today = days.find((d) => fromDbDate(d.workDate) === date);
+    if (today) return today;
+    const open = days.find(
+      (d) =>
+        !d.checkOutAt &&
+        now.getTime() - d.checkInAt!.getTime() < MAX_SHIFT_HOURS * 3_600_000,
+    );
+    return open ?? null;
   }
 
   async list(
@@ -319,10 +395,13 @@ export class AttendanceService {
   async mark(actor: AuthUser, dto: MarkAttendanceDto): Promise<AttendanceView> {
     const staff = await this.prisma.user.findFirst({
       where: { id: dto.staffId, role: 'STAFF' },
-      select: { staffAssignment: { select: { siteId: true } } },
+      select: { id: true },
     });
     if (!staff) throw notFound('staff member');
-    if (!staff.staffAssignment) {
+    const assignment = await pickStaffSite(this.prisma, dto.staffId, {
+      siteId: dto.siteId,
+    });
+    if (!assignment) {
       throw badRequest(
         ErrorCode.NOT_ASSIGNED_TO_SITE,
         'Assign them to a site before recording attendance.',
@@ -336,7 +415,7 @@ export class AttendanceService {
         const created = await tx.attendance.create({
           data: {
             staffId: dto.staffId,
-            siteId: staff.staffAssignment!.siteId,
+            siteId: assignment.siteId,
             workDate: toDbDate(dto.date),
             status: dto.status,
             checkInAt,
@@ -384,23 +463,25 @@ export class AttendanceService {
       where: { id: dto.staffId, role: 'STAFF', isActive: true },
       select: {
         appAccess: true,
-        staffAssignment: {
-          select: {
-            siteId: true,
-            site: {
-              select: { engineerAssignments: { select: { engineerId: true } } },
-            },
-          },
+        // The sites of theirs this person may record for, the one asked for leading.
+        staffAssignments: {
+          where:
+            actor.role === 'ADMIN'
+              ? {}
+              : {
+                  site: {
+                    engineerAssignments: { some: { engineerId: actor.id } },
+                  },
+                },
+          select: { siteId: true },
+          orderBy: [{ assignedAt: 'asc' }, { siteId: 'asc' }],
         },
       },
     });
-    const assignment = staff?.staffAssignment;
-    const onSite =
-      actor.role === 'ADMIN' ||
-      assignment?.site.engineerAssignments.some(
-        (a) => a.engineerId === actor.id,
-      );
-    if (!staff || !assignment || !onSite) throw notFound('staff member');
+    const assignment =
+      staff?.staffAssignments.find((a) => a.siteId === dto.siteId) ??
+      staff?.staffAssignments[0];
+    if (!staff || !assignment) throw notFound('staff member');
     if (staff.appAccess) {
       throw badRequest(
         ErrorCode.VALIDATION_FAILED,
@@ -471,10 +552,15 @@ export class AttendanceService {
   async markAbsentees(date: string): Promise<number> {
     if (!(await this.calendar.isWorkingDay(date))) return 0;
     const workDate = toDbDate(date);
-    const assignments = await this.prisma.staffAssignment.findMany({
+    const rows = await this.prisma.staffAssignment.findMany({
       where: { staff: { isActive: true, attendance: { none: { workDate } } } },
       select: { staffId: true, siteId: true },
+      orderBy: [{ assignedAt: 'asc' }, { siteId: 'asc' }],
     });
+    // Someone on several sites is absent once, at the first of them.
+    const assignments = [
+      ...new Map(rows.reverse().map((a) => [a.staffId, a])).values(),
+    ];
     const onLeave = await staffOnLeave(
       this.prisma,
       assignments.map((a) => a.staffId),

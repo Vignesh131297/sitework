@@ -21,7 +21,13 @@ export const SLOT_LABEL: Record<TimeSlot, string> = {
   MORNING: 'Morning',
   AFTERNOON: 'Afternoon',
   EVENING: 'Evening',
+  CHECK_IN: 'Check-in',
+  CHECK_OUT: 'Check-out',
 };
+
+/** The photo a labourer takes when checking in or out (not a timed update). */
+export const isShiftPhoto = (slot: TimeSlot): boolean =>
+  slot === 'CHECK_IN' || slot === 'CHECK_OUT';
 
 const ENGINEER_UPDATE_LABEL: Record<EngineerUpdateType, string> = {
   PROGRESS: 'site progress update',
@@ -40,6 +46,12 @@ export function staffUpdateSubmitted(input: {
   submittedAt: Date;
   timeZone: string;
 }): NotificationText {
+  if (isShiftPhoto(input.slot)) {
+    return {
+      title: `${input.staffName} ${input.slot === 'CHECK_IN' ? 'checked in' : 'checked out'} (photo)`,
+      message: `${input.siteName} · ${formatTime(input.submittedAt, input.timeZone)}`,
+    };
+  }
   return {
     title: `${input.staffName} submitted ${SLOT_LABEL[input.slot]} Update`,
     message: `${input.siteName} · ${formatTime(input.submittedAt, input.timeZone)}`,

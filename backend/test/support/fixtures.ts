@@ -2,11 +2,19 @@ import { hashPassword } from '../../src/auth/password-hasher.js';
 import { toDbDate } from '../../src/common/time/business-time.js';
 import type { Designation, Role } from '../../src/generated/prisma/enums.js';
 import type { PrismaService } from '../../src/prisma/prisma.service.js';
+import { SettingsService } from '../../src/settings/settings.service.js';
 
 export const TEST_PASSWORD = 'Passw0rd2026';
 
-/** Empties every table (keeps the migration history). */
-export async function resetDatabase(prisma: PrismaService): Promise<void> {
+/**
+ * Empties every table (keeps the migration history). Pass the app too when a
+ * test in the file changes settings, so its cached settings go with them.
+ */
+export async function resetDatabase(
+  prisma: PrismaService,
+  app?: { get: (token: typeof SettingsService) => SettingsService },
+): Promise<void> {
+  app?.get(SettingsService).invalidate();
   const tables = await prisma.$queryRaw<{ tablename: string }[]>`
     SELECT tablename FROM pg_tables
     WHERE schemaname = 'public' AND tablename <> '_prisma_migrations'`;
@@ -94,4 +102,21 @@ export async function createSite(
     });
   }
   return site;
+}
+
+/**
+ * Back to the old timed photo slots (Morning / Afternoon / Evening) instead of
+ * a photo at check-in and check-out, for tests of that mode.
+ */
+export async function useTimedSlots(t: {
+  prisma: PrismaService;
+  app: { get: (token: typeof SettingsService) => SettingsService };
+}): Promise<void> {
+  const value = { photoMode: 'SLOTS' };
+  await t.prisma.appSetting.upsert({
+    where: { key: 'updates' },
+    create: { key: 'updates', value },
+    update: { value },
+  });
+  t.app.get(SettingsService).invalidate();
 }

@@ -3,7 +3,12 @@ import { rm } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import sharp from 'sharp';
 import { toDbDate } from '../src/common/time/business-time.js';
-import { createSite, createUser, resetDatabase } from './support/fixtures.js';
+import {
+  createSite,
+  createUser,
+  resetDatabase,
+  useTimedSlots,
+} from './support/fixtures.js';
 import { createTestApp, signInAs, type TestApp } from './support/test-app.js';
 
 // Monday 5 Oct 2026, India Standard Time.
@@ -35,7 +40,7 @@ describe('Engineer work: dashboard, staff board, updates, issues (e2e)', () => {
   let otherSite: { id: string };
 
   beforeEach(async () => {
-    await resetDatabase(t.prisma);
+    await resetDatabase(t.prisma, t.app);
     await rm(resolve('.test-storage'), { recursive: true, force: true });
     t.clock.set(ist('11:00'));
     admin = await createUser(t.prisma, { role: 'ADMIN', name: 'Admin' });
@@ -118,6 +123,9 @@ describe('Engineer work: dashboard, staff board, updates, issues (e2e)', () => {
   }
 
   describe('engineer dashboard and staff board', () => {
+    // These use the old timed slots.
+    beforeEach(() => useTimedSlots(t));
+
     it('shows only their sites, what to review, and who needs attention', async () => {
       await raviSentMorning();
       t.clock.set(ist('12:30'));

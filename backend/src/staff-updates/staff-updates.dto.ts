@@ -7,11 +7,13 @@ import {
   IsString,
   Length,
   Matches,
+  ValidateIf,
 } from 'class-validator';
 import { LocationDto } from '../common/location/location.dto.js';
 import { PageQueryDto } from '../common/pagination/page-query.dto.js';
 import { DATE_PATTERN, UUID_PATTERN } from '../common/validation/patterns.js';
 import { PhotoSource, TimeSlot } from '../generated/prisma/enums.js';
+import { isShiftPhoto } from '../notifications/notification-messages.js';
 
 /** Multipart form fields sent with the `photo` file. */
 export class CreateStaffUpdateDto extends LocationDto {
@@ -21,9 +23,14 @@ export class CreateStaffUpdateDto extends LocationDto {
   @Transform(({ value }: { value: unknown }) =>
     typeof value === 'string' ? value.trim() : value,
   )
+  /** Optional for the check-in and check-out photos ("Check-in" is used). */
+  @ValidateIf(
+    (dto: CreateStaffUpdateDto) =>
+      !isShiftPhoto(dto.slot) || Boolean(dto.description),
+  )
   @IsString()
   @Length(3, 1000, { message: 'Describe the work in 3 to 1000 characters.' })
-  description: string;
+  description?: string;
 
   /** Made on the phone when the photo is taken; retries reuse it, so nothing is saved twice. */
   @Matches(UUID_PATTERN, { message: 'clientSubmissionId must be a UUID' })

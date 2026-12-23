@@ -12,6 +12,7 @@ import {
 import { checkLocation } from '../common/location/geo.js';
 import { Paginated } from '../common/pagination/paginated.js';
 import {
+  addDays,
   addMinutes,
   businessDate,
   formatTime,
@@ -29,7 +30,9 @@ import type {
   TimeSlot,
 } from '../generated/prisma/enums.js';
 import { processPhoto } from '../images/image-processor.js';
+import { MAX_SHIFT_HOURS } from '../attendance/attendance.service.js';
 import {
+  isShiftPhoto,
   SLOT_LABEL,
   staffUpdateSubmitted,
 } from '../notifications/notification-messages.js';
@@ -38,6 +41,11 @@ import { PrismaService } from '../prisma/prisma.service.js';
 import { CalendarService } from '../settings/calendar.service.js';
 import type { Settings } from '../settings/settings.schema.js';
 import { SettingsService } from '../settings/settings.service.js';
+import {
+  pickStaffSite,
+  STAFF_SITE_SELECT,
+  type StaffSite,
+} from '../sites/staff-sites.js';
 import {
   StorageProvider,
   staffPhotoFolder,
@@ -85,6 +93,14 @@ type StaffUpdateRow = Prisma.StaffUpdateGetPayload<{
   include: typeof VIEW_INCLUDE;
 }>;
 
+/** Where a photo update belongs. closesAt: the slot window's end (none for check-in/out photos). */
+interface PhotoTarget {
+  date: string;
+  workDate: Date;
+  assignment: StaffSite;
+  closesAt: Date | null;
+}
+
 /** Phone clocks may run a little fast; anything later than this is refused. */
 const CLOCK_SKEW_MINUTES = 2;
 /** Arriving later than this after capture marks an update as sent offline. */
@@ -123,74 +139,10 @@ export class StaffUpdatesService {
     const settings = await this.settings.getAll();
     const zone = settings.business.timeZone;
     const capturedAt = captureTime(dto.capturedAt, now);
-    const date = businessDate(capturedAt, zone);
     const label = SLOT_LABEL[dto.slot];
-    const window = slotWindows(date, settings).find(
-      (w) => w.slot === dto.slot,
-    )!;
-    if (capturedAt < window.start) {
-      throw badRequest(
-        ErrorCode.SLOT_NOT_OPEN,
-        `The ${label} update opens at ${formatTime(window.start, zone)}.`,
-      );
-    }
-    if (capturedAt > window.closesAt) {
-      throw badRequest(
-        ErrorCode.SLOT_CLOSED,
-        `The ${label} update closed at ${formatTime(window.end, zone)}.`,
-      );
-    }
-    // An offline capture taken inside the window is accepted for a while after it.
-    if (
-      now >
-      addMinutes(window.closesAt, settings.updates.offlineAcceptanceMinutes)
-    ) {
-      throw badRequest(
-        ErrorCode.SLOT_CLOSED,
-        `This ${label} update arrived too late to be accepted.`,
-      );
-    }
-    if (!(await this.calendar.isWorkingDay(date))) {
-      throw badRequest(
-        ErrorCode.NOT_A_WORKING_DAY,
-        'No updates are needed on a holiday or day off.',
-      );
-    }
-
-    const assignment = await this.prisma.staffAssignment.findUnique({
-      where: { staffId: user.id },
-      select: {
-        staff: { select: { name: true } },
-        site: {
-          select: {
-            id: true,
-            name: true,
-            latitude: true,
-            longitude: true,
-            geofenceRadiusM: true,
-          },
-        },
-        engineerId: true,
-      },
-    });
-    if (!assignment) {
-      throw badRequest(
-        ErrorCode.NOT_ASSIGNED_TO_SITE,
-        'You are not assigned to a site yet. Please contact your engineer.',
-      );
-    }
-    const workDate = toDbDate(date);
-    if (settings.updates.requireCheckIn) {
-      const attendance = await this.prisma.attendance.findUnique({
-        where: { staffId_workDate: { staffId: user.id, workDate } },
-        select: { checkInAt: true },
-      });
-      if (!attendance?.checkInAt)
-        throw badRequest(
-          ErrorCode.NOT_CHECKED_IN,
-          'Check in first, then send your update.',
-        );
-    }
+    const { date, workDate, assignment, closesAt } = isShiftPhoto(dto.slot)
+      ? await this.shiftPhotoTarget(user, dto.slot, capturedAt, zone)
+      : await this.slotTarget(user, dto.slot, capturedAt, settings, now);
     const photoSource = dto.photoSource ?? 'CAMERA';
     if (photoSource === 'GALLERY' && !settings.updates.allowGallery) {
       throw badRequest(
@@ -243,7 +195,7 @@ export class StaffUpdatesService {
             engineerId: assignment.engineerId,
             workDate,
             slot: dto.slot,
-            description: dto.description,
+            description: dto.description || label,
             latitude: location.latitude,
             longitude: location.longitude,
             accuracyM: location.accuracyM,
@@ -253,7 +205,7 @@ export class StaffUpdatesService {
             capturedAt,
             submittedAt: now,
             submittedOffline:
-              now > window.closesAt ||
+              (closesAt !== null && now > closesAt) ||
               now.getTime() - capturedAt.getTime() >
                 OFFLINE_AFTER_MINUTES * 60_000,
             imageKey: key,
@@ -294,6 +246,140 @@ export class StaffUpdatesService {
       }
       throw error;
     }
+  }
+
+  /**
+   * A timed update (SLOTS mode): inside its window on a working day, at the site
+   * the labourer checked in at that day (or their first site).
+   */
+  private async slotTarget(
+    user: AuthUser,
+    slot: TimeSlot,
+    capturedAt: Date,
+    settings: Settings,
+    now: Date,
+  ): Promise<PhotoTarget> {
+    const zone = settings.business.timeZone;
+    const label = SLOT_LABEL[slot];
+    if (settings.updates.photoMode === 'CHECK_IN_OUT') {
+      throw badRequest(
+        ErrorCode.VALIDATION_FAILED,
+        'Photos are now taken when you check in and check out. Please update the app.',
+        'slot',
+      );
+    }
+    const date = businessDate(capturedAt, zone);
+    const window = slotWindows(date, settings).find((w) => w.slot === slot)!;
+    if (capturedAt < window.start) {
+      throw badRequest(
+        ErrorCode.SLOT_NOT_OPEN,
+        `The ${label} update opens at ${formatTime(window.start, zone)}.`,
+      );
+    }
+    if (capturedAt > window.closesAt) {
+      throw badRequest(
+        ErrorCode.SLOT_CLOSED,
+        `The ${label} update closed at ${formatTime(window.end, zone)}.`,
+      );
+    }
+    // An offline capture taken inside the window is accepted for a while after it.
+    if (
+      now >
+      addMinutes(window.closesAt, settings.updates.offlineAcceptanceMinutes)
+    ) {
+      throw badRequest(
+        ErrorCode.SLOT_CLOSED,
+        `This ${label} update arrived too late to be accepted.`,
+      );
+    }
+    if (!(await this.calendar.isWorkingDay(date))) {
+      throw badRequest(
+        ErrorCode.NOT_A_WORKING_DAY,
+        'No updates are needed on a holiday or day off.',
+      );
+    }
+    const workDate = toDbDate(date);
+    const assignment = await pickStaffSite(this.prisma, user.id, { workDate });
+    if (!assignment) {
+      throw badRequest(
+        ErrorCode.NOT_ASSIGNED_TO_SITE,
+        'You are not assigned to a site yet. Please contact your engineer.',
+      );
+    }
+    if (settings.updates.requireCheckIn) {
+      const attendance = await this.prisma.attendance.findUnique({
+        where: { staffId_workDate: { staffId: user.id, workDate } },
+        select: { checkInAt: true },
+      });
+      if (!attendance?.checkInAt)
+        throw badRequest(
+          ErrorCode.NOT_CHECKED_IN,
+          'Check in first, then send your update.',
+        );
+    }
+    return { date, workDate, assignment, closesAt: window.closesAt };
+  }
+
+  /**
+   * The photo taken at check-in or check-out belongs to that shift: its day and
+   * the site checked in at. A check-out photo needs the check-out first. Night
+   * shifts that began yesterday still count.
+   */
+  private async shiftPhotoTarget(
+    user: AuthUser,
+    slot: TimeSlot,
+    capturedAt: Date,
+    zone: string,
+  ): Promise<PhotoTarget> {
+    const today = businessDate(capturedAt, zone);
+    const days = await this.prisma.attendance.findMany({
+      where: {
+        staffId: user.id,
+        workDate: { in: [toDbDate(today), toDbDate(addDays(today, -1))] },
+        checkInAt: { not: null },
+      },
+      select: {
+        workDate: true,
+        siteId: true,
+        checkInAt: true,
+        checkOutAt: true,
+      },
+      orderBy: { workDate: 'desc' },
+    });
+    const shift = days.find(
+      (d) =>
+        capturedAt.getTime() - d.checkInAt!.getTime() <
+        MAX_SHIFT_HOURS * 3_600_000,
+    );
+    if (!shift) {
+      throw badRequest(
+        ErrorCode.NOT_CHECKED_IN,
+        'Check in first, then send the photo.',
+      );
+    }
+    if (slot === 'CHECK_OUT' && !shift.checkOutAt) {
+      throw badRequest(
+        ErrorCode.VALIDATION_FAILED,
+        'Check out first, then send the photo.',
+        'slot',
+      );
+    }
+    const assignment = await this.prisma.staffAssignment.findUnique({
+      where: { staffId_siteId: { staffId: user.id, siteId: shift.siteId } },
+      select: STAFF_SITE_SELECT,
+    });
+    if (!assignment) {
+      throw badRequest(
+        ErrorCode.NOT_ASSIGNED_TO_SITE,
+        'You are no longer assigned to that site. Please contact your engineer.',
+      );
+    }
+    return {
+      date: fromDbDate(shift.workDate),
+      workDate: shift.workDate,
+      assignment,
+      closesAt: null,
+    };
   }
 
   async list(

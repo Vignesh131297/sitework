@@ -3,7 +3,12 @@ import {
   DayActivityService,
   dayTotals,
 } from '../src/staff-updates/day-activity.service.js';
-import { createSite, createUser, resetDatabase } from './support/fixtures.js';
+import {
+  createSite,
+  createUser,
+  resetDatabase,
+  useTimedSlots,
+} from './support/fixtures.js';
 import { createTestApp, signInAs, type TestApp } from './support/test-app.js';
 
 describe('Admin core (e2e)', () => {
@@ -16,7 +21,7 @@ describe('Admin core (e2e)', () => {
   });
 
   beforeEach(async () => {
-    await resetDatabase(t.prisma);
+    await resetDatabase(t.prisma, t.app);
     admin = await createUser(t.prisma, { role: 'ADMIN' });
     adminAuth = await signInAs(t, admin.phone);
   });
@@ -302,7 +307,7 @@ describe('Admin core (e2e)', () => {
       });
     });
 
-    it('assigns staff, moves them between sites with history, and filters lists', async () => {
+    it('assigns staff to several sites, removes one with history, and filters lists', async () => {
       const arun = await createUser(t.prisma, { role: 'ENGINEER' });
       const prakash = await createUser(t.prisma, { role: 'ENGINEER' });
       const siteA = await createSite(t.prisma, {
@@ -339,12 +344,38 @@ describe('Admin core (e2e)', () => {
         .expect(400);
       expect(wrongEngineer.body.code).toBe('ENGINEER_NOT_ON_SITE');
 
-      await as(adminAuth)
+      // A labourer can be on several sites at once.
+      const both = await as(adminAuth)
         .put(`/staff/${ravi.id}/assignment`, {
           siteId: siteB.id,
           engineerId: prakash.id,
         })
         .expect(200);
+      expect(
+        both.body.data.assignments.map(
+          (a: { site: { id: string } }) => a.site.id,
+        ),
+      ).toEqual([siteA.id, siteB.id]);
+      expect(
+        await t.prisma.assignmentHistory.count({ where: { userId: ravi.id } }),
+      ).toBe(0);
+      // Both engineers see him while he is on both sites.
+      const arunBoth = await as(await signInAs(t, arun.phone))
+        .get('/staff')
+        .expect(200);
+      expect(arunBoth.body.data.map((p: { name: string }) => p.name)).toEqual([
+        'Ravi',
+      ]);
+
+      // Taking him off one site keeps the other and records the history.
+      const onlyB = await as(adminAuth)
+        .delete(`/staff/${ravi.id}/assignment?siteId=${siteA.id}`)
+        .expect(200);
+      expect(
+        onlyB.body.data.assignments.map(
+          (a: { site: { id: string } }) => a.site.id,
+        ),
+      ).toEqual([siteB.id]);
       expect(
         await t.prisma.assignmentHistory.findMany({
           where: { userId: ravi.id },
@@ -483,6 +514,7 @@ describe('Admin core (e2e)', () => {
     const ist = (time: string) => new Date(`2026-10-05T${time}:00+05:30`);
 
     it('judges each slot by the server clock, checked-in or not', async () => {
+      await useTimedSlots(t);
       const arun = await createUser(t.prisma, { role: 'ENGINEER' });
       const ravi = await createUser(t.prisma, { name: 'Ravi' });
       const kumar = await createUser(t.prisma, { name: 'Kumar' });

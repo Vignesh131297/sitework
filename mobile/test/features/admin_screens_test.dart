@@ -178,6 +178,10 @@ void main() {
       ..on('PUT', '/staff/:id/assignment', (r) {
         assigned = true;
         return personDetailJson(id: r.params['id']!, name: 'Kumar');
+      })
+      ..on('DELETE', '/staff/:id/assignment', (r) {
+        assigned = false;
+        return personDetailJson(id: r.params['id']!, name: 'Kumar', assigned: false);
       });
     await pumpAdmin(tester, api: api);
     await tap(tester, navTab('People'));
@@ -192,7 +196,13 @@ void main() {
 
     expect(api.sent('PUT', '/staff/staff-2/assignment').single.json, {'siteId': 'site-1', 'engineerId': 'eng-2'});
     expect(find.text('Kumar assigned to ABC Apartment Project.'), findsOneWidget);
-    expect(find.text('Change site'), findsOneWidget);
+    // A labourer can be on several sites: more can be added, and each removed alone.
+    expect(find.text('Add another site'), findsOneWidget);
+
+    await tap(tester, find.byTooltip('Remove from site'));
+    await tap(tester, find.widgetWithText(FilledButton, 'Remove from site'));
+    expect(api.sent('DELETE', '/staff/staff-2/assignment').single.query, {'siteId': 'site-1'});
+    expect(find.text('Not assigned to a site'), findsOneWidget);
   });
 
   testWidgets('a server rule violation is explained without losing the form', (tester) async {

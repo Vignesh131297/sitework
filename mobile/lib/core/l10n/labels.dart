@@ -54,6 +54,8 @@ extension TimeSlotLabel on TimeSlot {
     TimeSlot.morning => l10n.slotMorning,
     TimeSlot.afternoon => l10n.slotAfternoon,
     TimeSlot.evening => l10n.slotEvening,
+    TimeSlot.checkIn => l10n.slotCheckIn,
+    TimeSlot.checkOut => l10n.slotCheckOut,
   };
 }
 

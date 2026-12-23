@@ -21,7 +21,7 @@ import '../domain/staff_update_models.dart';
 import 'pending_updates_card.dart';
 import 'today_slots.dart';
 
-/// Staff "Home": the site, today's attendance, the three updates, the day's
+/// Staff "Home": the site, today's attendance, the day's photos, the day's
 /// material use, quick ways to ask for leave, money, food or material, and the
 /// company vehicle they hold.
 class StaffHomeScreen extends ConsumerWidget {
@@ -101,6 +101,33 @@ class _SiteHeader extends StatelessWidget {
         const SizedBox(height: AppSpacing.md),
         if (assignment == null)
           EmptyState(icon: Icons.apartment_outlined, title: l10n.staffNotAssigned)
+        // On several sites and not working yet: all of them; they pick one at check-in.
+        else if (today.assignments.length > 1 && !today.checkedIn)
+          Card(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.md, AppSpacing.lg, 0),
+                  child: Text(l10n.staffYourSites, style: theme.textTheme.labelLarge),
+                ),
+                for (final a in today.assignments)
+                  ListTile(
+                    leading: const Icon(Icons.apartment_outlined),
+                    title: Text(a.site.name),
+                    subtitle: Text('${a.site.address}\n${l10n.staffYourEngineer}: ${a.engineer.name}'),
+                    isThreeLine: true,
+                    trailing: a.engineer.phone == null
+                        ? null
+                        : IconButton(
+                            tooltip: l10n.commonCall,
+                            icon: const Icon(Icons.call_outlined),
+                            onPressed: () => callPhone(a.engineer.phone!),
+                          ),
+                  ),
+              ],
+            ),
+          )
         else
           Card(
             child: Column(

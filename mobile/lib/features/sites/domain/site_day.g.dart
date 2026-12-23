@@ -58,6 +58,7 @@ _StaffDay _$StaffDayFromJson(Map<String, dynamic> json) => _StaffDay(
   site: IdName.fromJson(json['site'] as Map<String, dynamic>),
   engineer: IdName.fromJson(json['engineer'] as Map<String, dynamic>),
   attendance: json['attendance'] == null ? null : BoardAttendance.fromJson(json['attendance'] as Map<String, dynamic>),
+  elsewhere: json['elsewhere'] == null ? null : IdName.fromJson(json['elsewhere'] as Map<String, dynamic>),
   notCheckedIn: json['notCheckedIn'] as bool,
   slots: (json['slots'] as List<dynamic>).map((e) => DaySlot.fromJson(e as Map<String, dynamic>)).toList(),
 );
@@ -67,6 +68,7 @@ Map<String, dynamic> _$StaffDayToJson(_StaffDay instance) => <String, dynamic>{
   'site': instance.site,
   'engineer': instance.engineer,
   'attendance': instance.attendance,
+  'elsewhere': instance.elsewhere,
   'notCheckedIn': instance.notCheckedIn,
   'slots': instance.slots,
 };

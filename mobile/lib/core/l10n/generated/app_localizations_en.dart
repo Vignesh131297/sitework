@@ -816,7 +816,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get personSupervises => 'Supervises';
 
   @override
-  String get personAssignment => 'Site and engineer';
+  String get personAssignment => 'Sites and engineers';
 
   @override
   String get personNotAssigned => 'Not assigned to a site';
@@ -901,7 +901,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fieldStaffMember => 'Staff member';
 
   @override
-  String get assignNoUnassignedStaff => 'Everyone is already assigned to a site. Add a new staff member from People.';
+  String get assignNoUnassignedStaff => 'Everyone is already on this site. Add a new staff member from People.';
 
   @override
   String get engineerEdit => 'Edit engineer';
@@ -3173,4 +3173,56 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get requestKindFoodHintEngineer => 'A meal for you or a worker on your site';
+
+  @override
+  String get slotCheckIn => 'Check-in';
+
+  @override
+  String get slotCheckOut => 'Check-out';
+
+  @override
+  String get shiftPhotosTitle => 'Check-in and check-out photos';
+
+  @override
+  String get shiftPhotoWhenCheckIn => 'Taken when you check in.';
+
+  @override
+  String get shiftPhotoWhenCheckOut => 'Taken when you check out.';
+
+  @override
+  String get shiftPhotoNotSent => 'The photo was not sent. Please take it now.';
+
+  @override
+  String get shiftNoteLabel => 'Note (optional)';
+
+  @override
+  String get shiftChooseSite => 'Which site are you working at now?';
+
+  @override
+  String get shiftChooseSiteRequired => 'Choose the site first.';
+
+  @override
+  String get shiftSendPhoto => 'Send photo';
+
+  @override
+  String get shiftPhotoNeeded => 'Take a photo to check in or out.';
+
+  @override
+  String get staffYourSites => 'Your sites';
+
+  @override
+  String get attendanceSinceYesterday => 'Since yesterday (night work)';
+
+  @override
+  String get personAddSite => 'Add another site';
+
+  @override
+  String attendanceAtSite(String site) {
+    return 'At $site';
+  }
+
+  @override
+  String boardElsewhere(String site) {
+    return 'At $site today';
+  }
 }

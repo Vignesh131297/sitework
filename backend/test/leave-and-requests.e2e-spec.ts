@@ -2,7 +2,12 @@ import { randomUUID } from 'node:crypto';
 import { AttendanceService } from '../src/attendance/attendance.service.js';
 import { toDbDate } from '../src/common/time/business-time.js';
 import { MissedUpdatesService } from '../src/staff-updates/missed-updates.service.js';
-import { createSite, createUser, resetDatabase } from './support/fixtures.js';
+import {
+  createSite,
+  createUser,
+  resetDatabase,
+  useTimedSlots,
+} from './support/fixtures.js';
 import { createTestApp, signInAs, type TestApp } from './support/test-app.js';
 
 // Monday 5 Oct 2026, India Standard Time. Working days are Monday to Saturday.
@@ -31,7 +36,7 @@ describe('Leave and labour requests (e2e)', () => {
   });
 
   beforeEach(async () => {
-    await resetDatabase(t.prisma);
+    await resetDatabase(t.prisma, t.app);
     t.clock.set(ist('09:30'));
     const people = {
       admin: await createUser(t.prisma, { role: 'ADMIN', name: 'Admin' }),
@@ -98,6 +103,7 @@ describe('Leave and labour requests (e2e)', () => {
 
   describe('staff leave', () => {
     it('is decided by an engineer on the site and shows as leave in attendance', async () => {
+      await useTimedSlots(t);
       // Saturday: Ravi didn't come and was marked absent that evening.
       const attendance = t.app.get(AttendanceService);
       expect(await attendance.markAbsentees('2026-10-03')).toBe(2);

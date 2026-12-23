@@ -124,7 +124,7 @@ describe('Local labour and engineer requests (e2e)', () => {
         ['Ravi', true],
       ]);
 
-      // They owe no photo updates.
+      // They owe no check-in or check-out photos.
       const day = (
         await as('arun').get(`/sites/${ids.abc}/day?date=${DAY}`).expect(200)
       ).body.data;
@@ -132,10 +132,14 @@ describe('Local labour and engineer requests (e2e)', () => {
         (s: { staff: { id: string } }) => s.staff.id === murugan.id,
       );
       expect(theirDay.staff.appAccess).toBe(false);
-      expect(theirDay.slots.map((s: { state: string }) => s.state)).toEqual([
-        'NOT_EXPECTED',
-        'NOT_EXPECTED',
-        'NOT_EXPECTED',
+      expect(
+        theirDay.slots.map((s: { slot: string; state: string }) => [
+          s.slot,
+          s.state,
+        ]),
+      ).toEqual([
+        ['CHECK_IN', 'NOT_EXPECTED'],
+        ['CHECK_OUT', 'NOT_EXPECTED'],
       ]);
       expect(theirDay.notCheckedIn).toBe(true);
 
@@ -232,9 +236,9 @@ describe('Local labour and engineer requests (e2e)', () => {
       expect(
         await t.prisma.user.findUnique({
           where: { id: murugan.id },
-          select: { isActive: true, staffAssignment: true },
+          select: { isActive: true, staffAssignments: true },
         }),
-      ).toEqual({ isActive: false, staffAssignment: null });
+      ).toEqual({ isActive: false, staffAssignments: [] });
       const site = (await as('arun').get(`/sites/${ids.abc}`).expect(200)).body
         .data;
       expect(site.staff.map((s: { name: string }) => s.name)).toEqual(['Ravi']);

@@ -85,6 +85,44 @@ Map<String, Object?> todayJson({bool checkedIn = false, String morning = 'PENDIN
   },
 };
 
+Map<String, Object?> _todaySite(String id, String name, String engineer) => {
+  'site': {
+    'id': id,
+    'code': 'SITE-$id',
+    'name': name,
+    'address': 'Chennai',
+    'latitude': 13.0878,
+    'longitude': 80.2008,
+    'geofenceRadiusM': 300,
+  },
+  'engineer': {'id': 'eng-$id', 'name': engineer, 'phone': '+919000000011'},
+};
+
+/// The default mode: a photo when they check in and when they check out.
+/// [twoSites]: Ravi works on ABC and on the Villa.
+Map<String, Object?> shiftTodayJson({bool checkedIn = false, bool checkedOut = false, bool twoSites = false}) {
+  final sites = [
+    _todaySite('site-1', 'ABC Apartment Project', 'Arun Kumar'),
+    if (twoSites) _todaySite('site-2', 'Villa Project', 'Prakash'),
+  ];
+  Map<String, Object?> photo(String slot, bool happened) => {
+    'slot': slot,
+    'state': happened ? 'PENDING' : 'UPCOMING',
+    'start': '2026-10-05T03:35:00.000Z',
+    'end': '2026-10-05T03:35:00.000Z',
+    'closesAt': '2026-10-05T03:35:00.000Z',
+    'update': null,
+  };
+  return {
+    ...todayJson(checkedIn: checkedIn),
+    'assignment': sites.first,
+    'assignments': sites,
+    'attendance': checkedIn ? attendanceJson(checkOutAt: checkedOut ? '2026-10-05T12:35:00.000Z' : null) : null,
+    'slots': [photo('CHECK_IN', checkedIn), photo('CHECK_OUT', checkedOut)],
+    'rules': {...(todayJson()['rules']! as Map<String, Object?>), 'photoMode': 'CHECK_IN_OUT'},
+  };
+}
+
 Map<String, Object?> staffUpdateJson({
   String id = 'upd-1',
   String slot = 'MORNING',

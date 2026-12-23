@@ -51,7 +51,9 @@ class PeopleRepository {
   Future<PersonDetail> assignStaff(String staffId, {required String siteId, required String engineerId}) =>
       _api.put('/staff/$staffId/assignment', body: {'siteId': siteId, 'engineerId': engineerId}, decode: _detail);
 
-  Future<PersonDetail> unassignStaff(String staffId) => _api.delete('/staff/$staffId/assignment', decode: _detail);
+  /// Off [siteId] only, or off every site when it is left out.
+  Future<PersonDetail> unassignStaff(String staffId, {String? siteId}) =>
+      _api.delete('/staff/$staffId/assignment${siteId == null ? '' : '?siteId=$siteId'}', decode: _detail);
 
   /// Returns a new temporary password to give to the person.
   Future<String> resetPassword(String userId) => _api.post(
@@ -80,13 +82,16 @@ final personDetailProvider = FutureProvider.autoDispose.family<PersonDetail, Per
   return ref.watch(peopleRepositoryProvider).get(key.role, key.id);
 });
 
-/// Active staff without a site, for "Add staff" on a site.
-final unassignedStaffProvider = FutureProvider.autoDispose<List<PersonSummary>>((ref) async {
+/// Active staff not yet on [siteId], for "Add staff" on a site: those on no
+/// site first, then those on other sites (a labourer can work on several).
+final assignableStaffProvider = FutureProvider.autoDispose.family<List<PersonSummary>, String>((ref, siteId) async {
   ref.watch(revisionProvider(DataSet.people));
-  final page = await ref
-      .watch(peopleRepositoryProvider)
-      .list(UserRole.staff, page: 1, limit: 100, active: true, unassignedOnly: true);
-  return page.items;
+  final page = await ref.watch(peopleRepositoryProvider).list(UserRole.staff, page: 1, limit: 100, active: true);
+  final others = [
+    for (final p in page.items)
+      if (!p.assignments.any((a) => a.site.id == siteId) && p.assignment?.site.id != siteId) p,
+  ];
+  return [...others.where((p) => p.assignments.isEmpty), ...others.where((p) => p.assignments.isNotEmpty)];
 });
 
 /// Active engineers for pickers.

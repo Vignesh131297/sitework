@@ -9,9 +9,10 @@ class AttendanceRepository {
 
   final ApiClient _api;
 
-  /// [location] comes from `LocationResult.toApiFields()`.
-  Future<AttendanceRecord> checkIn(Map<String, Object> location) =>
-      _api.post('/attendance/check-in', body: location, decode: _record);
+  /// [location] comes from `LocationResult.toApiFields()`. Someone on several
+  /// sites says which one with [siteId].
+  Future<AttendanceRecord> checkIn(Map<String, Object> location, {String? siteId}) =>
+      _api.post('/attendance/check-in', body: {...location, 'siteId': ?siteId}, decode: _record);
 
   Future<AttendanceRecord> checkOut(Map<String, Object> location) =>
       _api.post('/attendance/check-out', body: location, decode: _record);
@@ -22,9 +23,10 @@ class AttendanceRepository {
     required String staffId,
     required String date,
     required AttendanceStatus status,
+    String? siteId,
   }) => _api.put(
     '/attendance/local',
-    body: {'staffId': staffId, 'date': date, 'status': status.apiValue},
+    body: {'staffId': staffId, 'date': date, 'status': status.apiValue, 'siteId': ?siteId},
     decode: _record,
   );
 

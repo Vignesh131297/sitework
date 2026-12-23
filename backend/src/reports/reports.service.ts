@@ -300,11 +300,7 @@ export class ReportsService {
           staffScope(user),
           {
             OR: [
-              {
-                staffAssignment: range.siteId
-                  ? { siteId: range.siteId }
-                  : { isNot: null },
-              },
+              { staffAssignments: { some: atSite } },
               { attendance: { some: { workDate: days, ...atSite } } },
               { staffUpdates: { some: { workDate: days, ...atSite } } },
             ],
@@ -317,8 +313,9 @@ export class ReportsService {
         employeeCode: true,
         designation: true,
         isActive: true,
-        staffAssignment: {
+        staffAssignments: {
           select: { site: { select: { id: true, name: true } } },
+          orderBy: [{ assignedAt: 'asc' }, { siteId: 'asc' }],
         },
       },
       orderBy: { name: 'asc' },
@@ -369,7 +366,11 @@ export class ReportsService {
         designation: p.designation,
         isActive: p.isActive,
       },
-      site: p.staffAssignment?.site ?? null,
+      // On several sites: the one asked about, else the first.
+      site:
+        p.staffAssignments.find((a) => a.site.id === range.siteId)?.site ??
+        p.staffAssignments[0]?.site ??
+        null,
       attendance: attendanceCounts(
         attendance.filter((a) => a.staffId === p.id),
       ),

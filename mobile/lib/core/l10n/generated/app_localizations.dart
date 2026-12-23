@@ -1584,7 +1584,7 @@ abstract class AppLocalizations {
   /// No description provided for @personAssignment.
   ///
   /// In en, this message translates to:
-  /// **'Site and engineer'**
+  /// **'Sites and engineers'**
   String get personAssignment;
 
   /// No description provided for @personNotAssigned.
@@ -1710,7 +1710,7 @@ abstract class AppLocalizations {
   /// No description provided for @assignNoUnassignedStaff.
   ///
   /// In en, this message translates to:
-  /// **'Everyone is already assigned to a site. Add a new staff member from People.'**
+  /// **'Everyone is already on this site. Add a new staff member from People.'**
   String get assignNoUnassignedStaff;
 
   /// No description provided for @engineerEdit.
@@ -5672,6 +5672,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'A meal for you or a worker on your site'**
   String get requestKindFoodHintEngineer;
+
+  /// No description provided for @slotCheckIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Check-in'**
+  String get slotCheckIn;
+
+  /// No description provided for @slotCheckOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Check-out'**
+  String get slotCheckOut;
+
+  /// No description provided for @shiftPhotosTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Check-in and check-out photos'**
+  String get shiftPhotosTitle;
+
+  /// No description provided for @shiftPhotoWhenCheckIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Taken when you check in.'**
+  String get shiftPhotoWhenCheckIn;
+
+  /// No description provided for @shiftPhotoWhenCheckOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Taken when you check out.'**
+  String get shiftPhotoWhenCheckOut;
+
+  /// No description provided for @shiftPhotoNotSent.
+  ///
+  /// In en, this message translates to:
+  /// **'The photo was not sent. Please take it now.'**
+  String get shiftPhotoNotSent;
+
+  /// No description provided for @shiftNoteLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Note (optional)'**
+  String get shiftNoteLabel;
+
+  /// No description provided for @shiftChooseSite.
+  ///
+  /// In en, this message translates to:
+  /// **'Which site are you working at now?'**
+  String get shiftChooseSite;
+
+  /// No description provided for @shiftChooseSiteRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the site first.'**
+  String get shiftChooseSiteRequired;
+
+  /// No description provided for @shiftSendPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Send photo'**
+  String get shiftSendPhoto;
+
+  /// No description provided for @shiftPhotoNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'Take a photo to check in or out.'**
+  String get shiftPhotoNeeded;
+
+  /// No description provided for @staffYourSites.
+  ///
+  /// In en, this message translates to:
+  /// **'Your sites'**
+  String get staffYourSites;
+
+  /// No description provided for @attendanceSinceYesterday.
+  ///
+  /// In en, this message translates to:
+  /// **'Since yesterday (night work)'**
+  String get attendanceSinceYesterday;
+
+  /// No description provided for @personAddSite.
+  ///
+  /// In en, this message translates to:
+  /// **'Add another site'**
+  String get personAddSite;
+
+  /// No description provided for @attendanceAtSite.
+  ///
+  /// In en, this message translates to:
+  /// **'At {site}'**
+  String attendanceAtSite(String site);
+
+  /// No description provided for @boardElsewhere.
+  ///
+  /// In en, this message translates to:
+  /// **'At {site} today'**
+  String boardElsewhere(String site);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

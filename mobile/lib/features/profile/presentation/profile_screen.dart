@@ -122,7 +122,14 @@ class _ProfileDetails extends ConsumerWidget {
                 _DetailTile(icon: Icons.phone_outlined, label: l10n.profilePhone, value: me.phone),
                 if (me.email != null) _DetailTile(icon: Icons.mail_outline, label: l10n.profileEmail, value: me.email!),
                 _DetailTile(icon: Icons.badge_outlined, label: l10n.profileEmployeeId, value: me.employeeCode),
-                if (me.assignment case final assignment?) ...[
+                // Staff on several sites: each with its engineer.
+                if (me.assignments.length > 1)
+                  _DetailTile(
+                    icon: Icons.apartment_outlined,
+                    label: l10n.profileSites,
+                    value: me.assignments.map((a) => '${a.site.name} · ${a.engineer.name}').join('\n'),
+                  )
+                else if (me.assignment case final assignment?) ...[
                   _DetailTile(
                     icon: Icons.apartment_outlined,
                     label: l10n.profileSite,

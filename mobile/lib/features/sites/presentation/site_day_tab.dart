@@ -179,6 +179,15 @@ class _StaffDayCard extends ConsumerWidget {
                   Flexible(
                     child: StatusChip(label: attendance.status.label(l10n), tone: attendance.status.tone),
                   )
+                // Working at another of their sites today.
+                else if (d.elsewhere case final elsewhere?)
+                  Flexible(
+                    child: StatusChip(
+                      label: l10n.boardElsewhere(elsewhere.name),
+                      tone: StatusTone.info,
+                      icon: Icons.apartment_outlined,
+                    ),
+                  )
                 else if (d.notCheckedIn)
                   Flexible(
                     child: StatusChip(label: l10n.boardNotCheckedIn, tone: StatusTone.warning),
@@ -194,12 +203,17 @@ class _StaffDayCard extends ConsumerWidget {
             // Local labour has no app: no photo slots; the engineer marks the day.
             if (!d.staff.appAccess)
               (role == UserRole.engineer || role == UserRole.admin) && canMark
-                  ? LocalAttendanceButtons(staffId: d.staff.id, date: date, current: attendance?.status)
+                  ? LocalAttendanceButtons(
+                      staffId: d.staff.id,
+                      siteId: d.site.id,
+                      date: date,
+                      current: attendance?.status,
+                    )
                   : Text(
                       l10n.localStaffMarkedBy,
                       style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                     )
-            else
+            else if (d.elsewhere == null)
               Row(
                 children: [
                   for (final slot in d.slots)

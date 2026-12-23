@@ -49,6 +49,8 @@ export class MissedUpdatesService {
   /** Records misses for windows that have closed today, and yesterday's after downtime. */
   async detect(now = this.clock.now()): Promise<number> {
     const settings = await this.settings.getAll();
+    // Check-in/out photos have no windows to miss; the board shows a missing one.
+    if (settings.updates.photoMode === 'CHECK_IN_OUT') return 0;
     const today = businessDate(now, settings.business.timeZone);
     let recorded = 0;
     for (const date of [addDays(today, -1), today])
@@ -59,6 +61,7 @@ export class MissedUpdatesService {
   /** One reminder per slot to staff who still owe it, shortly before the window ends. */
   async remind(now = this.clock.now()): Promise<number> {
     const settings = await this.settings.getAll();
+    if (settings.updates.photoMode === 'CHECK_IN_OUT') return 0;
     const zone = settings.business.timeZone;
     const date = businessDate(now, zone);
     if (!(await this.calendar.isWorkingDay(date))) return 0;

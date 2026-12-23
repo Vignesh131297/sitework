@@ -817,7 +817,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String get personSupervises => 'மேற்பார்வையில்';
 
   @override
-  String get personAssignment => 'சைட் மற்றும் இன்ஜினியர்';
+  String get personAssignment => 'சைட்கள் மற்றும் இன்ஜினியர்கள்';
 
   @override
   String get personNotAssigned => 'சைட்டில் நியமிக்கப்படவில்லை';
@@ -903,7 +903,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get assignNoUnassignedStaff =>
-      'அனைவரும் ஏற்கனவே சைட்டில் உள்ளனர். நபர்கள் பகுதியில் புதிய ஸ்டாஃப் சேர்க்கவும்.';
+      'அனைவரும் ஏற்கனவே இந்த சைட்டில் உள்ளனர். நபர்கள் பகுதியில் புதிய ஸ்டாஃப் சேர்க்கவும்.';
 
   @override
   String get engineerEdit => 'இன்ஜினியரைத் திருத்து';
@@ -3190,4 +3190,56 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get requestKindFoodHintEngineer => 'உங்களுக்கோ உங்கள் சைட் தொழிலாளருக்கோ சாப்பாடு';
+
+  @override
+  String get slotCheckIn => 'செக் இன்';
+
+  @override
+  String get slotCheckOut => 'செக் அவுட்';
+
+  @override
+  String get shiftPhotosTitle => 'செக் இன், செக் அவுட் புகைப்படங்கள்';
+
+  @override
+  String get shiftPhotoWhenCheckIn => 'செக் இன் செய்யும்போது எடுக்கப்படும்.';
+
+  @override
+  String get shiftPhotoWhenCheckOut => 'செக் அவுட் செய்யும்போது எடுக்கப்படும்.';
+
+  @override
+  String get shiftPhotoNotSent => 'புகைப்படம் அனுப்பப்படவில்லை. இப்போது எடுக்கவும்.';
+
+  @override
+  String get shiftNoteLabel => 'குறிப்பு (விருப்பம்)';
+
+  @override
+  String get shiftChooseSite => 'இப்போது எந்த சைட்டில் வேலை செய்கிறீர்கள்?';
+
+  @override
+  String get shiftChooseSiteRequired => 'முதலில் சைட்டைத் தேர்ந்தெடுக்கவும்.';
+
+  @override
+  String get shiftSendPhoto => 'புகைப்படம் அனுப்பு';
+
+  @override
+  String get shiftPhotoNeeded => 'செக் இன் அல்லது செக் அவுட் செய்ய புகைப்படம் எடுக்கவும்.';
+
+  @override
+  String get staffYourSites => 'உங்கள் சைட்கள்';
+
+  @override
+  String get attendanceSinceYesterday => 'நேற்றிலிருந்து (இரவு வேலை)';
+
+  @override
+  String get personAddSite => 'இன்னொரு சைட் சேர்';
+
+  @override
+  String attendanceAtSite(String site) {
+    return '$site சைட்டில்';
+  }
+
+  @override
+  String boardElsewhere(String site) {
+    return 'இன்று $site சைட்டில்';
+  }
 }

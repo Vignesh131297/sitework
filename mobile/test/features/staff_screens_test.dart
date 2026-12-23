@@ -159,6 +159,75 @@ void main() {
     });
   });
 
+  group('with a photo at check-in and check-out (the default)', () {
+    testWidgets('check-in opens the camera, asks which site, then checks in and sends the photo', (tester) async {
+      final world = StaffWorld();
+      world.api
+        ..on('GET', '/me/today', (_) => shiftTodayJson(checkedIn: world.checkedIn, twoSites: true))
+        ..on('POST', '/attendance/check-in', (_) {
+          world.checkedIn = true;
+          return attendanceJson();
+        });
+      await world.pump(tester);
+
+      expect(find.text('Your sites'), findsOneWidget);
+      expect(find.text('Villa Project'), findsOneWidget);
+      expect(find.text('Check-in and check-out photos'), findsOneWidget);
+      expect(find.text('Taken when you check in.'), findsOneWidget);
+      expect(find.text('Morning'), findsNothing, reason: 'no timed slots');
+
+      await tap(tester, find.widgetWithText(FilledButton, 'Check in'));
+      expect(world.picker.sources, hasLength(1), reason: 'the camera opens straight away');
+      expect(find.text('Which site are you working at now?'), findsOneWidget);
+
+      // The site must be chosen; nothing is recorded until then.
+      await tap(tester, find.widgetWithText(FilledButton, 'Check in'));
+      expect(find.text('Choose the site first.'), findsOneWidget);
+      expect(world.api.sent('POST', '/attendance/check-in'), isEmpty);
+
+      await tap(tester, find.widgetWithText(ChoiceChip, 'Villa Project'));
+      await tap(tester, find.widgetWithText(FilledButton, 'Check in'));
+
+      expect(world.api.sent('POST', '/attendance/check-in').single.json, {
+        'latitude': 13.0879,
+        'longitude': 80.2009,
+        'accuracyM': 12.0,
+        'isMocked': false,
+        'siteId': 'site-2',
+      });
+      final form = world.api.sent('POST', '/staff-updates').single.body! as FormData;
+      final fields = Map.fromEntries(form.fields);
+      expect(fields['slot'], 'CHECK_IN');
+      expect(fields['description'], '', reason: 'a note is optional');
+      expect(form.files.single.key, 'photo');
+      expect(find.text('Checked in. Have a good day!'), findsOneWidget);
+      expect(find.text('Hello, Ravi'), findsOneWidget);
+    });
+
+    testWidgets('check-out takes the photo first, then checks out', (tester) async {
+      final world = StaffWorld()..checkedIn = true;
+      var checkedOut = false;
+      world.api
+        ..on('GET', '/me/today', (_) => shiftTodayJson(checkedIn: true, checkedOut: checkedOut))
+        ..on('POST', '/attendance/check-out', (_) {
+          checkedOut = true;
+          return attendanceJson(checkOutAt: '2026-10-05T12:35:00.000Z');
+        });
+      await world.pump(tester);
+
+      await tap(tester, find.widgetWithText(OutlinedButton, 'Check out'));
+      expect(world.picker.sources, hasLength(1));
+      await tester.enterText(find.byType(TextFormField), 'Finished the plastering');
+      await tap(tester, find.widgetWithText(FilledButton, 'Check out'));
+
+      expect(world.api.sent('POST', '/attendance/check-out'), hasLength(1));
+      final fields = Map.fromEntries((world.api.sent('POST', '/staff-updates').single.body! as FormData).fields);
+      expect(fields['slot'], 'CHECK_OUT');
+      expect(fields['description'], 'Finished the plastering');
+      expect(find.text('Checked out. See you tomorrow!'), findsOneWidget);
+    });
+  });
+
   testWidgets('a photo update is taken, described and sent as the API expects', (tester) async {
     final world = StaffWorld()..checkedIn = true;
     await world.pump(tester);

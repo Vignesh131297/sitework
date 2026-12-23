@@ -38,7 +38,13 @@ Map<String, dynamic> _$PendingUpdateToJson(_PendingUpdate instance) => <String, 
   'errorMessage': instance.errorMessage,
 };
 
-const _$TimeSlotEnumMap = {TimeSlot.morning: 'MORNING', TimeSlot.afternoon: 'AFTERNOON', TimeSlot.evening: 'EVENING'};
+const _$TimeSlotEnumMap = {
+  TimeSlot.morning: 'MORNING',
+  TimeSlot.afternoon: 'AFTERNOON',
+  TimeSlot.evening: 'EVENING',
+  TimeSlot.checkIn: 'CHECK_IN',
+  TimeSlot.checkOut: 'CHECK_OUT',
+};
 
 const _$PhotoSourceEnumMap = {PhotoSource.camera: 'CAMERA', PhotoSource.gallery: 'GALLERY'};
 

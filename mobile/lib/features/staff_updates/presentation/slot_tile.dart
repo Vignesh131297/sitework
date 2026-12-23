@@ -9,7 +9,8 @@ import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/status_chip.dart';
 import '../domain/staff_update_models.dart';
 
-/// One of today's three updates: its window, its state, and the action.
+/// One of today's updates: its window (or, for the check-in and check-out
+/// photos, when that happened), its state, and the action.
 class SlotTile extends StatelessWidget {
   const SlotTile({
     super.key,
@@ -35,7 +36,20 @@ class SlotTile extends StatelessWidget {
     final muted = theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant);
     final s = slot;
     final (state, tone) = savedOnPhone ? (l10n.queueWaiting, StatusTone.info) : (s.state.label(l10n), s.state.tone);
-    final open = s.state == SlotState.pending && !savedOnPhone;
+    final shift = s.slot.isShiftPhoto;
+    // A check-in or check-out photo can still be sent later in the shift.
+    final open = !savedOnPhone && (s.state == SlotState.pending || (shift && s.state == SlotState.missing));
+
+    final String? subtitle = !shift
+        ? l10n.slotWindow(formatTime(s.start), formatTime(s.end))
+        : switch (s.state) {
+            SlotState.upcoming => s.slot == TimeSlot.checkIn ? l10n.shiftPhotoWhenCheckIn : l10n.shiftPhotoWhenCheckOut,
+            SlotState.pending || SlotState.missing || SlotState.submitted =>
+              s.slot == TimeSlot.checkIn
+                  ? l10n.checkedInAt(formatTime(s.start))
+                  : l10n.checkedOutAt(formatTime(s.start)),
+            SlotState.notExpected => null,
+          };
 
     final String? note = switch (s.state) {
       _ when savedOnPhone => l10n.slotSavedOnPhone,
@@ -43,6 +57,8 @@ class SlotTile extends StatelessWidget {
         l10n.slotSentAt(formatTime(s.update!.submittedAt)),
         if (s.update!.submittedOffline) l10n.slotSentOffline,
       ].join(' · '),
+      SlotState.pending || SlotState.missing when shift => l10n.shiftPhotoNotSent,
+      SlotState.upcoming when shift => null,
       SlotState.upcoming => l10n.slotOpensAt(formatTime(s.start)),
       SlotState.pending when needsCheckIn => l10n.slotCheckInFirst,
       SlotState.pending => l10n.slotDueBy(formatTime(s.end)),
@@ -64,7 +80,7 @@ class SlotTile extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(s.slot.label(l10n), style: theme.textTheme.titleMedium),
-                      Text(l10n.slotWindow(formatTime(s.start), formatTime(s.end)), style: muted),
+                      if (subtitle != null) Text(subtitle, style: muted),
                     ],
                   ),
                 ),
@@ -80,7 +96,7 @@ class SlotTile extends StatelessWidget {
               SizedBox(
                 width: double.infinity,
                 child: FilledButton.icon(
-                  onPressed: needsCheckIn ? null : onTakePhoto,
+                  onPressed: needsCheckIn && !shift ? null : onTakePhoto,
                   icon: const Icon(Icons.photo_camera_outlined),
                   label: Text(l10n.slotTakePhoto),
                 ),
@@ -96,5 +112,7 @@ class SlotTile extends StatelessWidget {
     TimeSlot.morning => Icons.wb_twilight_outlined,
     TimeSlot.afternoon => Icons.wb_sunny_outlined,
     TimeSlot.evening => Icons.nights_stay_outlined,
+    TimeSlot.checkIn => Icons.login,
+    TimeSlot.checkOut => Icons.logout,
   };
 }

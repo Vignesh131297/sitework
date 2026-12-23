@@ -7,6 +7,7 @@ import {
   Length,
   Matches,
 } from 'class-validator';
+import { LocationDto } from '../common/location/location.dto.js';
 import { PageQueryDto } from '../common/pagination/page-query.dto.js';
 import { DATE_PATTERN, UUID_PATTERN } from '../common/validation/patterns.js';
 import { AttendanceStatus } from '../generated/prisma/enums.js';
@@ -36,6 +37,13 @@ export class AttendanceQueryDto extends PageQueryDto {
   @IsOptional()
   @IsEnum(AttendanceStatus)
   status?: AttendanceStatus;
+}
+
+/** Check-in: where they are, and which of their sites (needed when they have several). */
+export class CheckInDto extends LocationDto {
+  @IsOptional()
+  @Matches(UUID_PATTERN, { message: 'siteId must be an id' })
+  siteId?: string;
 }
 
 /** Admin correction of a day's record; the note says why (kept in the audit log). */
@@ -68,6 +76,11 @@ export class MarkAttendanceDto {
   @IsEnum(AttendanceStatus)
   status: AttendanceStatus;
 
+  /** Which of their sites; left out, the first one. */
+  @IsOptional()
+  @Matches(UUID_PATTERN, { message: 'siteId must be an id' })
+  siteId?: string;
+
   @IsOptional()
   @IsISO8601({ strict: true })
   checkInAt?: string;
@@ -92,6 +105,11 @@ export const LOCAL_ATTENDANCE_STATUSES = [
 export class MarkLocalAttendanceDto {
   @Matches(UUID_PATTERN, { message: 'staffId must be an id' })
   staffId: string;
+
+  /** The site they worked at, when they are on several of this engineer's sites. */
+  @IsOptional()
+  @Matches(UUID_PATTERN, { message: 'siteId must be an id' })
+  siteId?: string;
 
   @Matches(DATE_PATTERN, { message: 'date must be YYYY-MM-DD' })
   date: string;

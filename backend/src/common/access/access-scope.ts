@@ -36,8 +36,10 @@ export function staffScope(user: Caller): Prisma.UserWhereInput {
     case 'ENGINEER':
       return {
         role: 'STAFF',
-        staffAssignment: {
-          site: { engineerAssignments: { some: { engineerId: user.id } } },
+        staffAssignments: {
+          some: {
+            site: { engineerAssignments: { some: { engineerId: user.id } } },
+          },
         },
       };
     case 'STAFF':

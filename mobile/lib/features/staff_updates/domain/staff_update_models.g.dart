@@ -105,7 +105,13 @@ Map<String, dynamic> _$StaffUpdateToJson(_StaffUpdate instance) => <String, dyna
   'adminViewedAt': instance.adminViewedAt?.toIso8601String(),
 };
 
-const _$TimeSlotEnumMap = {TimeSlot.morning: 'MORNING', TimeSlot.afternoon: 'AFTERNOON', TimeSlot.evening: 'EVENING'};
+const _$TimeSlotEnumMap = {
+  TimeSlot.morning: 'MORNING',
+  TimeSlot.afternoon: 'AFTERNOON',
+  TimeSlot.evening: 'EVENING',
+  TimeSlot.checkIn: 'CHECK_IN',
+  TimeSlot.checkOut: 'CHECK_OUT',
+};
 
 const _$PhotoSourceEnumMap = {PhotoSource.camera: 'CAMERA', PhotoSource.gallery: 'GALLERY'};
 
@@ -192,6 +198,7 @@ Map<String, dynamic> _$TodayAssignmentToJson(_TodayAssignment instance) => <Stri
 };
 
 _FieldRules _$FieldRulesFromJson(Map<String, dynamic> json) => _FieldRules(
+  photoMode: $enumDecodeNullable(_$PhotoModeEnumMap, json['photoMode']) ?? PhotoMode.slots,
   requireCheckIn: json['requireCheckIn'] as bool,
   allowGallery: json['allowGallery'] as bool,
   locationRequired: json['locationRequired'] as bool,
@@ -202,6 +209,7 @@ _FieldRules _$FieldRulesFromJson(Map<String, dynamic> json) => _FieldRules(
 );
 
 Map<String, dynamic> _$FieldRulesToJson(_FieldRules instance) => <String, dynamic>{
+  'photoMode': _$PhotoModeEnumMap[instance.photoMode]!,
   'requireCheckIn': instance.requireCheckIn,
   'allowGallery': instance.allowGallery,
   'locationRequired': instance.locationRequired,
@@ -211,12 +219,19 @@ Map<String, dynamic> _$FieldRulesToJson(_FieldRules instance) => <String, dynami
   'defaultGeofenceRadiusM': instance.defaultGeofenceRadiusM,
 };
 
+const _$PhotoModeEnumMap = {PhotoMode.checkInOut: 'CHECK_IN_OUT', PhotoMode.slots: 'SLOTS'};
+
 _StaffToday _$StaffTodayFromJson(Map<String, dynamic> json) => _StaffToday(
   serverTime: DateTime.parse(json['serverTime'] as String),
   date: json['date'] as String,
   isWorkingDay: json['isWorkingDay'] as bool,
   holiday: json['holiday'] as String?,
   assignment: json['assignment'] == null ? null : TodayAssignment.fromJson(json['assignment'] as Map<String, dynamic>),
+  assignments:
+      (json['assignments'] as List<dynamic>?)
+          ?.map((e) => TodayAssignment.fromJson(e as Map<String, dynamic>))
+          .toList() ??
+      const <TodayAssignment>[],
   attendance: json['attendance'] == null ? null : AttendanceRecord.fromJson(json['attendance'] as Map<String, dynamic>),
   slots: (json['slots'] as List<dynamic>).map((e) => DaySlot.fromJson(e as Map<String, dynamic>)).toList(),
   rules: FieldRules.fromJson(json['rules'] as Map<String, dynamic>),
@@ -228,6 +243,7 @@ Map<String, dynamic> _$StaffTodayToJson(_StaffToday instance) => <String, dynami
   'isWorkingDay': instance.isWorkingDay,
   'holiday': instance.holiday,
   'assignment': instance.assignment,
+  'assignments': instance.assignments,
   'attendance': instance.attendance,
   'slots': instance.slots,
   'rules': instance.rules,

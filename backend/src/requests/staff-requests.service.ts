@@ -31,6 +31,7 @@ import {
 import { NotificationsService } from '../notifications/notifications.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { CalendarService } from '../settings/calendar.service.js';
+import { pickStaffSite } from '../sites/staff-sites.js';
 import {
   alreadyDecided,
   forbidden,
@@ -450,19 +451,24 @@ export class StaffRequestsService {
           id: dto.staffId,
           role: 'STAFF',
           isActive: true,
-          staffAssignment: {
-            site: { engineerAssignments: { some: { engineerId: user.id } } },
-          },
         },
         select: {
           id: true,
           name: true,
-          staffAssignment: {
+          // Only the sites this engineer runs; the one asked for leads.
+          staffAssignments: {
+            where: {
+              site: { engineerAssignments: { some: { engineerId: user.id } } },
+            },
             select: { site: { select: { id: true, name: true } } },
+            orderBy: [{ assignedAt: 'asc' }, { siteId: 'asc' }],
           },
         },
       });
-      if (!staff?.staffAssignment) {
+      const onSite =
+        staff?.staffAssignments.find((a) => a.site.id === dto.siteId) ??
+        staff?.staffAssignments[0];
+      if (!staff || !onSite) {
         throw badRequest(
           ErrorCode.VALIDATION_FAILED,
           'Choose someone working on one of your sites.',
@@ -471,7 +477,7 @@ export class StaffRequestsService {
       }
       return {
         subject: { id: staff.id, name: staff.name },
-        site: staff.staffAssignment.site,
+        site: onSite.site,
       };
     }
     if (user.role === 'ENGINEER') {
@@ -495,9 +501,9 @@ export class StaffRequestsService {
         site: assignment.site,
       };
     }
-    const assignment = await this.prisma.staffAssignment.findUnique({
-      where: { staffId: user.id },
-      select: { site: { select: { id: true, name: true } } },
+    const assignment = await pickStaffSite(this.prisma, user.id, {
+      siteId: dto.siteId,
+      workDate: toDbDate(await this.calendar.today()),
     });
     if (!assignment) {
       throw badRequest(
@@ -505,7 +511,10 @@ export class StaffRequestsService {
         'You are not assigned to a site yet. Please contact your engineer.',
       );
     }
-    return { subject: { id: user.id, name: user.name }, site: assignment.site };
+    return {
+      subject: { id: user.id, name: user.name },
+      site: { id: assignment.site.id, name: assignment.site.name },
+    };
   }
 
   private async find(user: Caller, id: string): Promise<RequestRow> {

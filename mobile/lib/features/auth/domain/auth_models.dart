@@ -58,6 +58,9 @@ abstract class MeProfile with _$MeProfile {
     String? joiningDate,
     required bool mustChangePassword,
     StaffAssignmentInfo? assignment,
+
+    /// Staff: every site they work on (the first is [assignment]).
+    @Default(<StaffAssignmentInfo>[]) List<StaffAssignmentInfo> assignments,
     @Default(<SiteRef>[]) List<SiteRef> sites,
   }) = _MeProfile;
 

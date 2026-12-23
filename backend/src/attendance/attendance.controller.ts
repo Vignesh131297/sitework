@@ -18,6 +18,7 @@ import type { Paginated } from '../common/pagination/paginated.js';
 import { ParseIdPipe } from '../common/pipes/parse-id.pipe.js';
 import {
   AttendanceQueryDto,
+  CheckInDto,
   CorrectAttendanceDto,
   MarkAttendanceDto,
   MarkLocalAttendanceDto,
@@ -38,9 +39,9 @@ export class AttendanceController {
   @HttpCode(HttpStatus.OK)
   checkIn(
     @CurrentUser() user: AuthUser,
-    @Body() location: LocationDto,
+    @Body() dto: CheckInDto,
   ): Promise<AttendanceView> {
-    return this.attendance.checkIn(user, location);
+    return this.attendance.checkIn(user, dto, dto.siteId);
   }
 
   @Roles('STAFF')

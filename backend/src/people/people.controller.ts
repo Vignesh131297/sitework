@@ -22,6 +22,7 @@ import {
   CreateStaffDto,
   PeopleQueryDto,
   SetStatusDto,
+  UnassignStaffQueryDto,
   UpdateAdminDto,
   UpdateEngineerDto,
   UpdateGodownManagerDto,
@@ -147,12 +148,14 @@ export class StaffController {
   }
 
   @Roles('ADMIN')
+  /** ?siteId= takes them off that site only; without it, off every site. */
   @Delete(':id/assignment')
   unassign(
     @CurrentUser() actor: AuthUser,
     @Param('id', ParseIdPipe) id: string,
+    @Query() query: UnassignStaffQueryDto,
   ): Promise<PersonDetail> {
-    return this.people.unassignStaff(actor, id);
+    return this.people.unassignStaff(actor, id, query.siteId);
   }
 }
 

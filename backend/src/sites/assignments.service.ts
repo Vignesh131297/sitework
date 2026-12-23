@@ -117,7 +117,10 @@ export class AssignmentsService {
     });
   }
 
-  /** Puts a staff member on a site under one of its engineers; the old assignment becomes history. */
+  /**
+   * Puts a staff member on a site under one of its engineers, alongside any other
+   * sites they work on. Assigning them again to a site they are on changes its engineer.
+   */
   async assignStaff(
     actorId: string,
     staffId: string,
@@ -160,10 +163,9 @@ export class AssignmentsService {
 
       const now = new Date();
       const current = await tx.staffAssignment.findUnique({
-        where: { staffId },
+        where: { staffId_siteId: { staffId, siteId } },
       });
-      if (current?.siteId === siteId && current.engineerId === engineerId)
-        return;
+      if (current?.engineerId === engineerId) return;
       if (current) {
         await this.endStaffAssignment(tx, current, actorId, now);
       }
@@ -185,7 +187,7 @@ export class AssignmentsService {
           changes: {
             siteId,
             engineerId,
-            previousSiteId: current?.siteId ?? null,
+            previousEngineerId: current?.engineerId ?? null,
           },
         },
         tx,
@@ -193,24 +195,29 @@ export class AssignmentsService {
     });
   }
 
+  /** Takes a staff member off one site, or off every site when siteId is left out. */
   async unassignStaff(
     actorId: string,
     staffId: string,
     db?: Tx,
+    siteId?: string,
   ): Promise<void> {
     const run = async (tx: Tx) => {
-      const current = await tx.staffAssignment.findUnique({
-        where: { staffId },
+      const current = await tx.staffAssignment.findMany({
+        where: { staffId, ...(siteId ? { siteId } : {}) },
       });
-      if (!current) return;
-      await this.endStaffAssignment(tx, current, actorId, new Date());
+      if (current.length === 0) return;
+      const now = new Date();
+      for (const assignment of current) {
+        await this.endStaffAssignment(tx, assignment, actorId, now);
+      }
       await this.audit.record(
         {
           actorId,
           action: 'staff.unassigned',
           entityType: 'User',
           entityId: staffId,
-          changes: { siteId: current.siteId },
+          changes: { siteIds: current.map((a) => a.siteId) },
         },
         tx,
       );

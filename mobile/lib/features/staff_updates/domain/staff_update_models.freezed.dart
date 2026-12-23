@@ -2712,7 +2712,8 @@ $PersonRefCopyWith<$Res> get engineer {
 /// @nodoc
 mixin _$FieldRules {
 
- bool get requireCheckIn; bool get allowGallery; bool get locationRequired; int get fixTimeoutSeconds; double get maxUploadMb; int get offlineAcceptanceMinutes; int get defaultGeofenceRadiusM;
+/// Older servers only had timed slots.
+ PhotoMode get photoMode; bool get requireCheckIn; bool get allowGallery; bool get locationRequired; int get fixTimeoutSeconds; double get maxUploadMb; int get offlineAcceptanceMinutes; int get defaultGeofenceRadiusM;
 /// Create a copy of FieldRules
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -2726,20 +2727,20 @@ $FieldRulesCopyWith<FieldRules> get copyWith => _$FieldRulesCopyWithImpl<FieldRu
 @override
 bool operator ==(Object other) {
   final _this = this as FieldRules;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is FieldRules&&(identical(other.requireCheckIn, _this.requireCheckIn) || other.requireCheckIn == _this.requireCheckIn)&&(identical(other.allowGallery, _this.allowGallery) || other.allowGallery == _this.allowGallery)&&(identical(other.locationRequired, _this.locationRequired) || other.locationRequired == _this.locationRequired)&&(identical(other.fixTimeoutSeconds, _this.fixTimeoutSeconds) || other.fixTimeoutSeconds == _this.fixTimeoutSeconds)&&(identical(other.maxUploadMb, _this.maxUploadMb) || other.maxUploadMb == _this.maxUploadMb)&&(identical(other.offlineAcceptanceMinutes, _this.offlineAcceptanceMinutes) || other.offlineAcceptanceMinutes == _this.offlineAcceptanceMinutes)&&(identical(other.defaultGeofenceRadiusM, _this.defaultGeofenceRadiusM) || other.defaultGeofenceRadiusM == _this.defaultGeofenceRadiusM));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is FieldRules&&(identical(other.photoMode, _this.photoMode) || other.photoMode == _this.photoMode)&&(identical(other.requireCheckIn, _this.requireCheckIn) || other.requireCheckIn == _this.requireCheckIn)&&(identical(other.allowGallery, _this.allowGallery) || other.allowGallery == _this.allowGallery)&&(identical(other.locationRequired, _this.locationRequired) || other.locationRequired == _this.locationRequired)&&(identical(other.fixTimeoutSeconds, _this.fixTimeoutSeconds) || other.fixTimeoutSeconds == _this.fixTimeoutSeconds)&&(identical(other.maxUploadMb, _this.maxUploadMb) || other.maxUploadMb == _this.maxUploadMb)&&(identical(other.offlineAcceptanceMinutes, _this.offlineAcceptanceMinutes) || other.offlineAcceptanceMinutes == _this.offlineAcceptanceMinutes)&&(identical(other.defaultGeofenceRadiusM, _this.defaultGeofenceRadiusM) || other.defaultGeofenceRadiusM == _this.defaultGeofenceRadiusM));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as FieldRules;
-  return Object.hash(runtimeType,_this.requireCheckIn,_this.allowGallery,_this.locationRequired,_this.fixTimeoutSeconds,_this.maxUploadMb,_this.offlineAcceptanceMinutes,_this.defaultGeofenceRadiusM);
+  return Object.hash(runtimeType,_this.photoMode,_this.requireCheckIn,_this.allowGallery,_this.locationRequired,_this.fixTimeoutSeconds,_this.maxUploadMb,_this.offlineAcceptanceMinutes,_this.defaultGeofenceRadiusM);
 }
 
 @override
 String toString() {
   final _this = this as FieldRules;
-  return 'FieldRules(requireCheckIn: ${_this.requireCheckIn}, allowGallery: ${_this.allowGallery}, locationRequired: ${_this.locationRequired}, fixTimeoutSeconds: ${_this.fixTimeoutSeconds}, maxUploadMb: ${_this.maxUploadMb}, offlineAcceptanceMinutes: ${_this.offlineAcceptanceMinutes}, defaultGeofenceRadiusM: ${_this.defaultGeofenceRadiusM})';
+  return 'FieldRules(photoMode: ${_this.photoMode}, requireCheckIn: ${_this.requireCheckIn}, allowGallery: ${_this.allowGallery}, locationRequired: ${_this.locationRequired}, fixTimeoutSeconds: ${_this.fixTimeoutSeconds}, maxUploadMb: ${_this.maxUploadMb}, offlineAcceptanceMinutes: ${_this.offlineAcceptanceMinutes}, defaultGeofenceRadiusM: ${_this.defaultGeofenceRadiusM})';
 }
 
 
@@ -2750,7 +2751,7 @@ abstract mixin class $FieldRulesCopyWith<$Res>  {
   factory $FieldRulesCopyWith(FieldRules value, $Res Function(FieldRules) _then) = _$FieldRulesCopyWithImpl;
 @useResult
 $Res call({
- bool requireCheckIn, bool allowGallery, bool locationRequired, int fixTimeoutSeconds, double maxUploadMb, int offlineAcceptanceMinutes, int defaultGeofenceRadiusM
+ PhotoMode photoMode, bool requireCheckIn, bool allowGallery, bool locationRequired, int fixTimeoutSeconds, double maxUploadMb, int offlineAcceptanceMinutes, int defaultGeofenceRadiusM
 });
 
 
@@ -2767,9 +2768,10 @@ class _$FieldRulesCopyWithImpl<$Res>
 
 /// Create a copy of FieldRules
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? requireCheckIn = null,Object? allowGallery = null,Object? locationRequired = null,Object? fixTimeoutSeconds = null,Object? maxUploadMb = null,Object? offlineAcceptanceMinutes = null,Object? defaultGeofenceRadiusM = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? photoMode = null,Object? requireCheckIn = null,Object? allowGallery = null,Object? locationRequired = null,Object? fixTimeoutSeconds = null,Object? maxUploadMb = null,Object? offlineAcceptanceMinutes = null,Object? defaultGeofenceRadiusM = null,}) {
   return _then(FieldRules(
-requireCheckIn: null == requireCheckIn ? _self.requireCheckIn : requireCheckIn // ignore: cast_nullable_to_non_nullable
+photoMode: null == photoMode ? _self.photoMode : photoMode // ignore: cast_nullable_to_non_nullable
+as PhotoMode,requireCheckIn: null == requireCheckIn ? _self.requireCheckIn : requireCheckIn // ignore: cast_nullable_to_non_nullable
 as bool,allowGallery: null == allowGallery ? _self.allowGallery : allowGallery // ignore: cast_nullable_to_non_nullable
 as bool,locationRequired: null == locationRequired ? _self.locationRequired : locationRequired // ignore: cast_nullable_to_non_nullable
 as bool,fixTimeoutSeconds: null == fixTimeoutSeconds ? _self.fixTimeoutSeconds : fixTimeoutSeconds // ignore: cast_nullable_to_non_nullable
@@ -2861,10 +2863,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( bool requireCheckIn,  bool allowGallery,  bool locationRequired,  int fixTimeoutSeconds,  double maxUploadMb,  int offlineAcceptanceMinutes,  int defaultGeofenceRadiusM)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( PhotoMode photoMode,  bool requireCheckIn,  bool allowGallery,  bool locationRequired,  int fixTimeoutSeconds,  double maxUploadMb,  int offlineAcceptanceMinutes,  int defaultGeofenceRadiusM)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _FieldRules() when $default != null:
-return $default(_that.requireCheckIn,_that.allowGallery,_that.locationRequired,_that.fixTimeoutSeconds,_that.maxUploadMb,_that.offlineAcceptanceMinutes,_that.defaultGeofenceRadiusM);case _:
+return $default(_that.photoMode,_that.requireCheckIn,_that.allowGallery,_that.locationRequired,_that.fixTimeoutSeconds,_that.maxUploadMb,_that.offlineAcceptanceMinutes,_that.defaultGeofenceRadiusM);case _:
   return orElse();
 
 }
@@ -2882,10 +2884,10 @@ return $default(_that.requireCheckIn,_that.allowGallery,_that.locationRequired,_
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( bool requireCheckIn,  bool allowGallery,  bool locationRequired,  int fixTimeoutSeconds,  double maxUploadMb,  int offlineAcceptanceMinutes,  int defaultGeofenceRadiusM)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( PhotoMode photoMode,  bool requireCheckIn,  bool allowGallery,  bool locationRequired,  int fixTimeoutSeconds,  double maxUploadMb,  int offlineAcceptanceMinutes,  int defaultGeofenceRadiusM)  $default,) {final _that = this;
 switch (_that) {
 case _FieldRules():
-return $default(_that.requireCheckIn,_that.allowGallery,_that.locationRequired,_that.fixTimeoutSeconds,_that.maxUploadMb,_that.offlineAcceptanceMinutes,_that.defaultGeofenceRadiusM);case _:
+return $default(_that.photoMode,_that.requireCheckIn,_that.allowGallery,_that.locationRequired,_that.fixTimeoutSeconds,_that.maxUploadMb,_that.offlineAcceptanceMinutes,_that.defaultGeofenceRadiusM);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -2902,10 +2904,10 @@ return $default(_that.requireCheckIn,_that.allowGallery,_that.locationRequired,_
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( bool requireCheckIn,  bool allowGallery,  bool locationRequired,  int fixTimeoutSeconds,  double maxUploadMb,  int offlineAcceptanceMinutes,  int defaultGeofenceRadiusM)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( PhotoMode photoMode,  bool requireCheckIn,  bool allowGallery,  bool locationRequired,  int fixTimeoutSeconds,  double maxUploadMb,  int offlineAcceptanceMinutes,  int defaultGeofenceRadiusM)?  $default,) {final _that = this;
 switch (_that) {
 case _FieldRules() when $default != null:
-return $default(_that.requireCheckIn,_that.allowGallery,_that.locationRequired,_that.fixTimeoutSeconds,_that.maxUploadMb,_that.offlineAcceptanceMinutes,_that.defaultGeofenceRadiusM);case _:
+return $default(_that.photoMode,_that.requireCheckIn,_that.allowGallery,_that.locationRequired,_that.fixTimeoutSeconds,_that.maxUploadMb,_that.offlineAcceptanceMinutes,_that.defaultGeofenceRadiusM);case _:
   return null;
 
 }
@@ -2917,9 +2919,11 @@ return $default(_that.requireCheckIn,_that.allowGallery,_that.locationRequired,_
 @JsonSerializable()
 
 class _FieldRules implements FieldRules {
-  const _FieldRules({required this.requireCheckIn, required this.allowGallery, required this.locationRequired, required this.fixTimeoutSeconds, required this.maxUploadMb, required this.offlineAcceptanceMinutes, required this.defaultGeofenceRadiusM});
+  const _FieldRules({this.photoMode = PhotoMode.slots, required this.requireCheckIn, required this.allowGallery, required this.locationRequired, required this.fixTimeoutSeconds, required this.maxUploadMb, required this.offlineAcceptanceMinutes, required this.defaultGeofenceRadiusM});
   factory _FieldRules.fromJson(Map<String, dynamic> json) => _$FieldRulesFromJson(json);
 
+/// Older servers only had timed slots.
+@override@JsonKey() final  PhotoMode photoMode;
 @override final  bool requireCheckIn;
 @override final  bool allowGallery;
 @override final  bool locationRequired;
@@ -2941,18 +2945,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _FieldRules&&(identical(other.requireCheckIn, requireCheckIn) || other.requireCheckIn == requireCheckIn)&&(identical(other.allowGallery, allowGallery) || other.allowGallery == allowGallery)&&(identical(other.locationRequired, locationRequired) || other.locationRequired == locationRequired)&&(identical(other.fixTimeoutSeconds, fixTimeoutSeconds) || other.fixTimeoutSeconds == fixTimeoutSeconds)&&(identical(other.maxUploadMb, maxUploadMb) || other.maxUploadMb == maxUploadMb)&&(identical(other.offlineAcceptanceMinutes, offlineAcceptanceMinutes) || other.offlineAcceptanceMinutes == offlineAcceptanceMinutes)&&(identical(other.defaultGeofenceRadiusM, defaultGeofenceRadiusM) || other.defaultGeofenceRadiusM == defaultGeofenceRadiusM));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _FieldRules&&(identical(other.photoMode, photoMode) || other.photoMode == photoMode)&&(identical(other.requireCheckIn, requireCheckIn) || other.requireCheckIn == requireCheckIn)&&(identical(other.allowGallery, allowGallery) || other.allowGallery == allowGallery)&&(identical(other.locationRequired, locationRequired) || other.locationRequired == locationRequired)&&(identical(other.fixTimeoutSeconds, fixTimeoutSeconds) || other.fixTimeoutSeconds == fixTimeoutSeconds)&&(identical(other.maxUploadMb, maxUploadMb) || other.maxUploadMb == maxUploadMb)&&(identical(other.offlineAcceptanceMinutes, offlineAcceptanceMinutes) || other.offlineAcceptanceMinutes == offlineAcceptanceMinutes)&&(identical(other.defaultGeofenceRadiusM, defaultGeofenceRadiusM) || other.defaultGeofenceRadiusM == defaultGeofenceRadiusM));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,requireCheckIn,allowGallery,locationRequired,fixTimeoutSeconds,maxUploadMb,offlineAcceptanceMinutes,defaultGeofenceRadiusM);
+    return Object.hash(runtimeType,photoMode,requireCheckIn,allowGallery,locationRequired,fixTimeoutSeconds,maxUploadMb,offlineAcceptanceMinutes,defaultGeofenceRadiusM);
 }
 
 @override
 String toString() {
-    return 'FieldRules(requireCheckIn: $requireCheckIn, allowGallery: $allowGallery, locationRequired: $locationRequired, fixTimeoutSeconds: $fixTimeoutSeconds, maxUploadMb: $maxUploadMb, offlineAcceptanceMinutes: $offlineAcceptanceMinutes, defaultGeofenceRadiusM: $defaultGeofenceRadiusM)';
+    return 'FieldRules(photoMode: $photoMode, requireCheckIn: $requireCheckIn, allowGallery: $allowGallery, locationRequired: $locationRequired, fixTimeoutSeconds: $fixTimeoutSeconds, maxUploadMb: $maxUploadMb, offlineAcceptanceMinutes: $offlineAcceptanceMinutes, defaultGeofenceRadiusM: $defaultGeofenceRadiusM)';
 }
 
 
@@ -2963,7 +2967,7 @@ abstract mixin class _$FieldRulesCopyWith<$Res> implements $FieldRulesCopyWith<$
   factory _$FieldRulesCopyWith(_FieldRules value, $Res Function(_FieldRules) _then) = __$FieldRulesCopyWithImpl;
 @override @useResult
 $Res call({
- bool requireCheckIn, bool allowGallery, bool locationRequired, int fixTimeoutSeconds, double maxUploadMb, int offlineAcceptanceMinutes, int defaultGeofenceRadiusM
+ PhotoMode photoMode, bool requireCheckIn, bool allowGallery, bool locationRequired, int fixTimeoutSeconds, double maxUploadMb, int offlineAcceptanceMinutes, int defaultGeofenceRadiusM
 });
 
 
@@ -2980,9 +2984,10 @@ class __$FieldRulesCopyWithImpl<$Res>
 
 /// Create a copy of FieldRules
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? requireCheckIn = null,Object? allowGallery = null,Object? locationRequired = null,Object? fixTimeoutSeconds = null,Object? maxUploadMb = null,Object? offlineAcceptanceMinutes = null,Object? defaultGeofenceRadiusM = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? photoMode = null,Object? requireCheckIn = null,Object? allowGallery = null,Object? locationRequired = null,Object? fixTimeoutSeconds = null,Object? maxUploadMb = null,Object? offlineAcceptanceMinutes = null,Object? defaultGeofenceRadiusM = null,}) {
   return _then(_FieldRules(
-requireCheckIn: null == requireCheckIn ? _self.requireCheckIn : requireCheckIn // ignore: cast_nullable_to_non_nullable
+photoMode: null == photoMode ? _self.photoMode : photoMode // ignore: cast_nullable_to_non_nullable
+as PhotoMode,requireCheckIn: null == requireCheckIn ? _self.requireCheckIn : requireCheckIn // ignore: cast_nullable_to_non_nullable
 as bool,allowGallery: null == allowGallery ? _self.allowGallery : allowGallery // ignore: cast_nullable_to_non_nullable
 as bool,locationRequired: null == locationRequired ? _self.locationRequired : locationRequired // ignore: cast_nullable_to_non_nullable
 as bool,fixTimeoutSeconds: null == fixTimeoutSeconds ? _self.fixTimeoutSeconds : fixTimeoutSeconds // ignore: cast_nullable_to_non_nullable
@@ -3000,7 +3005,10 @@ as int,
 /// @nodoc
 mixin _$StaffToday {
 
- DateTime get serverTime; String get date; bool get isWorkingDay; String? get holiday; TodayAssignment? get assignment; AttendanceRecord? get attendance; List<DaySlot> get slots; FieldRules get rules;
+ DateTime get serverTime; String get date; bool get isWorkingDay; String? get holiday;/// The site of the current shift; before check-in, the first of their sites.
+ TodayAssignment? get assignment;/// Every site they work on; with more than one they choose at check-in.
+ List<TodayAssignment> get assignments;/// Today's record, or last night's shift until it is checked out.
+ AttendanceRecord? get attendance; List<DaySlot> get slots; FieldRules get rules;
 /// Create a copy of StaffToday
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -3014,20 +3022,20 @@ $StaffTodayCopyWith<StaffToday> get copyWith => _$StaffTodayCopyWithImpl<StaffTo
 @override
 bool operator ==(Object other) {
   final _this = this as StaffToday;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is StaffToday&&(identical(other.serverTime, _this.serverTime) || other.serverTime == _this.serverTime)&&(identical(other.date, _this.date) || other.date == _this.date)&&(identical(other.isWorkingDay, _this.isWorkingDay) || other.isWorkingDay == _this.isWorkingDay)&&(identical(other.holiday, _this.holiday) || other.holiday == _this.holiday)&&(identical(other.assignment, _this.assignment) || other.assignment == _this.assignment)&&(identical(other.attendance, _this.attendance) || other.attendance == _this.attendance)&&const DeepCollectionEquality().equals(other.slots, _this.slots)&&(identical(other.rules, _this.rules) || other.rules == _this.rules));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is StaffToday&&(identical(other.serverTime, _this.serverTime) || other.serverTime == _this.serverTime)&&(identical(other.date, _this.date) || other.date == _this.date)&&(identical(other.isWorkingDay, _this.isWorkingDay) || other.isWorkingDay == _this.isWorkingDay)&&(identical(other.holiday, _this.holiday) || other.holiday == _this.holiday)&&(identical(other.assignment, _this.assignment) || other.assignment == _this.assignment)&&const DeepCollectionEquality().equals(other.assignments, _this.assignments)&&(identical(other.attendance, _this.attendance) || other.attendance == _this.attendance)&&const DeepCollectionEquality().equals(other.slots, _this.slots)&&(identical(other.rules, _this.rules) || other.rules == _this.rules));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as StaffToday;
-  return Object.hash(runtimeType,_this.serverTime,_this.date,_this.isWorkingDay,_this.holiday,_this.assignment,_this.attendance,const DeepCollectionEquality().hash(_this.slots),_this.rules);
+  return Object.hash(runtimeType,_this.serverTime,_this.date,_this.isWorkingDay,_this.holiday,_this.assignment,const DeepCollectionEquality().hash(_this.assignments),_this.attendance,const DeepCollectionEquality().hash(_this.slots),_this.rules);
 }
 
 @override
 String toString() {
   final _this = this as StaffToday;
-  return 'StaffToday(serverTime: ${_this.serverTime}, date: ${_this.date}, isWorkingDay: ${_this.isWorkingDay}, holiday: ${_this.holiday}, assignment: ${_this.assignment}, attendance: ${_this.attendance}, slots: ${_this.slots}, rules: ${_this.rules})';
+  return 'StaffToday(serverTime: ${_this.serverTime}, date: ${_this.date}, isWorkingDay: ${_this.isWorkingDay}, holiday: ${_this.holiday}, assignment: ${_this.assignment}, assignments: ${_this.assignments}, attendance: ${_this.attendance}, slots: ${_this.slots}, rules: ${_this.rules})';
 }
 
 
@@ -3038,7 +3046,7 @@ abstract mixin class $StaffTodayCopyWith<$Res>  {
   factory $StaffTodayCopyWith(StaffToday value, $Res Function(StaffToday) _then) = _$StaffTodayCopyWithImpl;
 @useResult
 $Res call({
- DateTime serverTime, String date, bool isWorkingDay, String? holiday, TodayAssignment? assignment, AttendanceRecord? attendance, List<DaySlot> slots, FieldRules rules
+ DateTime serverTime, String date, bool isWorkingDay, String? holiday, TodayAssignment? assignment, List<TodayAssignment> assignments, AttendanceRecord? attendance, List<DaySlot> slots, FieldRules rules
 });
 
 
@@ -3055,14 +3063,15 @@ class _$StaffTodayCopyWithImpl<$Res>
 
 /// Create a copy of StaffToday
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? serverTime = null,Object? date = null,Object? isWorkingDay = null,Object? holiday = freezed,Object? assignment = freezed,Object? attendance = freezed,Object? slots = null,Object? rules = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? serverTime = null,Object? date = null,Object? isWorkingDay = null,Object? holiday = freezed,Object? assignment = freezed,Object? assignments = null,Object? attendance = freezed,Object? slots = null,Object? rules = null,}) {
   return _then(StaffToday(
 serverTime: null == serverTime ? _self.serverTime : serverTime // ignore: cast_nullable_to_non_nullable
 as DateTime,date: null == date ? _self.date : date // ignore: cast_nullable_to_non_nullable
 as String,isWorkingDay: null == isWorkingDay ? _self.isWorkingDay : isWorkingDay // ignore: cast_nullable_to_non_nullable
 as bool,holiday: freezed == holiday ? _self.holiday : holiday // ignore: cast_nullable_to_non_nullable
 as String?,assignment: freezed == assignment ? _self.assignment : assignment // ignore: cast_nullable_to_non_nullable
-as TodayAssignment?,attendance: freezed == attendance ? _self.attendance : attendance // ignore: cast_nullable_to_non_nullable
+as TodayAssignment?,assignments: null == assignments ? _self.assignments : assignments // ignore: cast_nullable_to_non_nullable
+as List<TodayAssignment>,attendance: freezed == attendance ? _self.attendance : attendance // ignore: cast_nullable_to_non_nullable
 as AttendanceRecord?,slots: null == slots ? _self.slots : slots // ignore: cast_nullable_to_non_nullable
 as List<DaySlot>,rules: null == rules ? _self.rules : rules // ignore: cast_nullable_to_non_nullable
 as FieldRules,
@@ -3183,10 +3192,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( DateTime serverTime,  String date,  bool isWorkingDay,  String? holiday,  TodayAssignment? assignment,  AttendanceRecord? attendance,  List<DaySlot> slots,  FieldRules rules)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( DateTime serverTime,  String date,  bool isWorkingDay,  String? holiday,  TodayAssignment? assignment,  List<TodayAssignment> assignments,  AttendanceRecord? attendance,  List<DaySlot> slots,  FieldRules rules)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _StaffToday() when $default != null:
-return $default(_that.serverTime,_that.date,_that.isWorkingDay,_that.holiday,_that.assignment,_that.attendance,_that.slots,_that.rules);case _:
+return $default(_that.serverTime,_that.date,_that.isWorkingDay,_that.holiday,_that.assignment,_that.assignments,_that.attendance,_that.slots,_that.rules);case _:
   return orElse();
 
 }
@@ -3204,10 +3213,10 @@ return $default(_that.serverTime,_that.date,_that.isWorkingDay,_that.holiday,_th
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( DateTime serverTime,  String date,  bool isWorkingDay,  String? holiday,  TodayAssignment? assignment,  AttendanceRecord? attendance,  List<DaySlot> slots,  FieldRules rules)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( DateTime serverTime,  String date,  bool isWorkingDay,  String? holiday,  TodayAssignment? assignment,  List<TodayAssignment> assignments,  AttendanceRecord? attendance,  List<DaySlot> slots,  FieldRules rules)  $default,) {final _that = this;
 switch (_that) {
 case _StaffToday():
-return $default(_that.serverTime,_that.date,_that.isWorkingDay,_that.holiday,_that.assignment,_that.attendance,_that.slots,_that.rules);case _:
+return $default(_that.serverTime,_that.date,_that.isWorkingDay,_that.holiday,_that.assignment,_that.assignments,_that.attendance,_that.slots,_that.rules);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -3224,10 +3233,10 @@ return $default(_that.serverTime,_that.date,_that.isWorkingDay,_that.holiday,_th
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( DateTime serverTime,  String date,  bool isWorkingDay,  String? holiday,  TodayAssignment? assignment,  AttendanceRecord? attendance,  List<DaySlot> slots,  FieldRules rules)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( DateTime serverTime,  String date,  bool isWorkingDay,  String? holiday,  TodayAssignment? assignment,  List<TodayAssignment> assignments,  AttendanceRecord? attendance,  List<DaySlot> slots,  FieldRules rules)?  $default,) {final _that = this;
 switch (_that) {
 case _StaffToday() when $default != null:
-return $default(_that.serverTime,_that.date,_that.isWorkingDay,_that.holiday,_that.assignment,_that.attendance,_that.slots,_that.rules);case _:
+return $default(_that.serverTime,_that.date,_that.isWorkingDay,_that.holiday,_that.assignment,_that.assignments,_that.attendance,_that.slots,_that.rules);case _:
   return null;
 
 }
@@ -3239,14 +3248,25 @@ return $default(_that.serverTime,_that.date,_that.isWorkingDay,_that.holiday,_th
 @JsonSerializable()
 
 class _StaffToday extends StaffToday {
-  const _StaffToday({required this.serverTime, required this.date, required this.isWorkingDay, this.holiday, this.assignment, this.attendance, required  List<DaySlot> slots, required this.rules}): _slots = slots,super._();
+  const _StaffToday({required this.serverTime, required this.date, required this.isWorkingDay, this.holiday, this.assignment,  List<TodayAssignment> assignments = const <TodayAssignment>[], this.attendance, required  List<DaySlot> slots, required this.rules}): _assignments = assignments,_slots = slots,super._();
   factory _StaffToday.fromJson(Map<String, dynamic> json) => _$StaffTodayFromJson(json);
 
 @override final  DateTime serverTime;
 @override final  String date;
 @override final  bool isWorkingDay;
 @override final  String? holiday;
+/// The site of the current shift; before check-in, the first of their sites.
 @override final  TodayAssignment? assignment;
+/// Every site they work on; with more than one they choose at check-in.
+ final  List<TodayAssignment> _assignments;
+/// Every site they work on; with more than one they choose at check-in.
+@override@JsonKey() List<TodayAssignment> get assignments {
+  if (_assignments is EqualUnmodifiableListView) return _assignments;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_assignments);
+}
+
+/// Today's record, or last night's shift until it is checked out.
 @override final  AttendanceRecord? attendance;
  final  List<DaySlot> _slots;
 @override List<DaySlot> get slots {
@@ -3270,18 +3290,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _StaffToday&&(identical(other.serverTime, serverTime) || other.serverTime == serverTime)&&(identical(other.date, date) || other.date == date)&&(identical(other.isWorkingDay, isWorkingDay) || other.isWorkingDay == isWorkingDay)&&(identical(other.holiday, holiday) || other.holiday == holiday)&&(identical(other.assignment, assignment) || other.assignment == assignment)&&(identical(other.attendance, attendance) || other.attendance == attendance)&&const DeepCollectionEquality().equals(other.slots, _slots)&&(identical(other.rules, rules) || other.rules == rules));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _StaffToday&&(identical(other.serverTime, serverTime) || other.serverTime == serverTime)&&(identical(other.date, date) || other.date == date)&&(identical(other.isWorkingDay, isWorkingDay) || other.isWorkingDay == isWorkingDay)&&(identical(other.holiday, holiday) || other.holiday == holiday)&&(identical(other.assignment, assignment) || other.assignment == assignment)&&const DeepCollectionEquality().equals(other.assignments, _assignments)&&(identical(other.attendance, attendance) || other.attendance == attendance)&&const DeepCollectionEquality().equals(other.slots, _slots)&&(identical(other.rules, rules) || other.rules == rules));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,serverTime,date,isWorkingDay,holiday,assignment,attendance,const DeepCollectionEquality().hash(_slots),rules);
+    return Object.hash(runtimeType,serverTime,date,isWorkingDay,holiday,assignment,const DeepCollectionEquality().hash(_assignments),attendance,const DeepCollectionEquality().hash(_slots),rules);
 }
 
 @override
 String toString() {
-    return 'StaffToday(serverTime: $serverTime, date: $date, isWorkingDay: $isWorkingDay, holiday: $holiday, assignment: $assignment, attendance: $attendance, slots: $slots, rules: $rules)';
+    return 'StaffToday(serverTime: $serverTime, date: $date, isWorkingDay: $isWorkingDay, holiday: $holiday, assignment: $assignment, assignments: $assignments, attendance: $attendance, slots: $slots, rules: $rules)';
 }
 
 
@@ -3292,7 +3312,7 @@ abstract mixin class _$StaffTodayCopyWith<$Res> implements $StaffTodayCopyWith<$
   factory _$StaffTodayCopyWith(_StaffToday value, $Res Function(_StaffToday) _then) = __$StaffTodayCopyWithImpl;
 @override @useResult
 $Res call({
- DateTime serverTime, String date, bool isWorkingDay, String? holiday, TodayAssignment? assignment, AttendanceRecord? attendance, List<DaySlot> slots, FieldRules rules
+ DateTime serverTime, String date, bool isWorkingDay, String? holiday, TodayAssignment? assignment, List<TodayAssignment> assignments, AttendanceRecord? attendance, List<DaySlot> slots, FieldRules rules
 });
 
 
@@ -3309,14 +3329,15 @@ class __$StaffTodayCopyWithImpl<$Res>
 
 /// Create a copy of StaffToday
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? serverTime = null,Object? date = null,Object? isWorkingDay = null,Object? holiday = freezed,Object? assignment = freezed,Object? attendance = freezed,Object? slots = null,Object? rules = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? serverTime = null,Object? date = null,Object? isWorkingDay = null,Object? holiday = freezed,Object? assignment = freezed,Object? assignments = null,Object? attendance = freezed,Object? slots = null,Object? rules = null,}) {
   return _then(_StaffToday(
 serverTime: null == serverTime ? _self.serverTime : serverTime // ignore: cast_nullable_to_non_nullable
 as DateTime,date: null == date ? _self.date : date // ignore: cast_nullable_to_non_nullable
 as String,isWorkingDay: null == isWorkingDay ? _self.isWorkingDay : isWorkingDay // ignore: cast_nullable_to_non_nullable
 as bool,holiday: freezed == holiday ? _self.holiday : holiday // ignore: cast_nullable_to_non_nullable
 as String?,assignment: freezed == assignment ? _self.assignment : assignment // ignore: cast_nullable_to_non_nullable
-as TodayAssignment?,attendance: freezed == attendance ? _self.attendance : attendance // ignore: cast_nullable_to_non_nullable
+as TodayAssignment?,assignments: null == assignments ? _self._assignments : assignments // ignore: cast_nullable_to_non_nullable
+as List<TodayAssignment>,attendance: freezed == attendance ? _self.attendance : attendance // ignore: cast_nullable_to_non_nullable
 as AttendanceRecord?,slots: null == slots ? _self._slots : slots // ignore: cast_nullable_to_non_nullable
 as List<DaySlot>,rules: null == rules ? _self.rules : rules // ignore: cast_nullable_to_non_nullable
 as FieldRules,

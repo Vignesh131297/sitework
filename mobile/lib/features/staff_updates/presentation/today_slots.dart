@@ -11,7 +11,8 @@ import '../domain/pending_update.dart';
 import '../domain/staff_update_models.dart';
 import 'slot_tile.dart';
 
-/// Today's three updates, with "Take photo" on the open one.
+/// Today's updates with "Take photo" on the open one: the three timed slots,
+/// or the check-in and check-out photos.
 class TodaySlots extends ConsumerWidget {
   const TodaySlots({super.key, required this.today});
 
@@ -23,13 +24,13 @@ class TodaySlots extends ConsumerWidget {
     final userId = ref.watch(sessionProvider).value?.userId;
     final saved = {
       for (final item in ref.watch(updateQueueProvider).value ?? const <PendingUpdate>[])
-        if (item.userId == userId && item.workDate == today.date) item.slot,
+        if (item.userId == userId && item.workDate == (today.shiftPhotos ? today.shiftDate : today.date)) item.slot,
     };
     final needsCheckIn = today.rules.requireCheckIn && !today.checkedIn;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SectionHeader(l10n.todayUpdatesTitle),
+        SectionHeader(today.shiftPhotos ? l10n.shiftPhotosTitle : l10n.todayUpdatesTitle),
         for (final slot in today.slots)
           SlotTile(
             slot: slot,

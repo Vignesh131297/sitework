@@ -59,6 +59,11 @@ _MeProfile _$MeProfileFromJson(Map<String, dynamic> json) => _MeProfile(
   assignment: json['assignment'] == null
       ? null
       : StaffAssignmentInfo.fromJson(json['assignment'] as Map<String, dynamic>),
+  assignments:
+      (json['assignments'] as List<dynamic>?)
+          ?.map((e) => StaffAssignmentInfo.fromJson(e as Map<String, dynamic>))
+          .toList() ??
+      const <StaffAssignmentInfo>[],
   sites:
       (json['sites'] as List<dynamic>?)?.map((e) => SiteRef.fromJson(e as Map<String, dynamic>)).toList() ??
       const <SiteRef>[],
@@ -75,6 +80,7 @@ Map<String, dynamic> _$MeProfileToJson(_MeProfile instance) => <String, dynamic>
   'joiningDate': instance.joiningDate,
   'mustChangePassword': instance.mustChangePassword,
   'assignment': instance.assignment,
+  'assignments': instance.assignments,
   'sites': instance.sites,
 };
 

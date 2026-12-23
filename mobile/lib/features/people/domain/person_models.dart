@@ -26,6 +26,9 @@ abstract class PersonSummary with _$PersonSummary {
     @Default(0) int staffCount,
     StaffAssignmentInfo? assignment,
 
+    /// Staff: every site they work on (the first is [assignment]).
+    @Default(<StaffAssignmentInfo>[]) List<StaffAssignmentInfo> assignments,
+
     /// Godown managers: the godowns they run.
     @Default(<IdName>[]) List<IdName> godowns,
   }) = _PersonSummary;
@@ -76,6 +79,9 @@ abstract class PersonDetail with _$PersonDetail {
     @Default(<SiteRef>[]) List<SiteRef> sites,
     @Default(0) int staffCount,
     StaffAssignmentInfo? assignment,
+
+    /// Staff: every site they work on (the first is [assignment]).
+    @Default(<StaffAssignmentInfo>[]) List<StaffAssignmentInfo> assignments,
     required bool mustChangePassword,
     @Default(<SupervisedStaff>[]) List<SupervisedStaff> supervisedStaff,
 

@@ -261,7 +261,7 @@
   "personPasswordPending": "Must set their own password at next sign-in",
   "personSites": "Sites",
   "personSupervises": "Supervises",
-  "personAssignment": "Site and engineer",
+  "personAssignment": "Sites and engineers",
   "personNotAssigned": "Not assigned to a site",
   "personAssign": "Assign to site",
   "personChangeAssignment": "Change site",
@@ -478,7 +478,7 @@
     }
   },
   "fieldStaffMember": "Staff member",
-  "assignNoUnassignedStaff": "Everyone is already assigned to a site. Add a new staff member from People.",
+  "assignNoUnassignedStaff": "Everyone is already on this site. Add a new staff member from People.",
   "engineerEdit": "Edit engineer",
   "staffEdit": "Edit staff member",
   "personNoSites": "Not assigned to any site.",
@@ -2126,5 +2126,35 @@
     }
   },
   "requestKindMoneyHintEngineer": "An advance for you or a worker on your site",
-  "requestKindFoodHintEngineer": "A meal for you or a worker on your site"
+  "requestKindFoodHintEngineer": "A meal for you or a worker on your site",
+  "slotCheckIn": "Check-in",
+  "slotCheckOut": "Check-out",
+  "shiftPhotosTitle": "Check-in and check-out photos",
+  "shiftPhotoWhenCheckIn": "Taken when you check in.",
+  "shiftPhotoWhenCheckOut": "Taken when you check out.",
+  "shiftPhotoNotSent": "The photo was not sent. Please take it now.",
+  "shiftNoteLabel": "Note (optional)",
+  "shiftChooseSite": "Which site are you working at now?",
+  "shiftChooseSiteRequired": "Choose the site first.",
+  "shiftSendPhoto": "Send photo",
+  "shiftPhotoNeeded": "Take a photo to check in or out.",
+  "staffYourSites": "Your sites",
+  "attendanceSinceYesterday": "Since yesterday (night work)",
+  "personAddSite": "Add another site",
+  "attendanceAtSite": "At {site}",
+  "@attendanceAtSite": {
+    "placeholders": {
+      "site": {
+        "type": "String"
+      }
+    }
+  },
+  "boardElsewhere": "At {site} today",
+  "@boardElsewhere": {
+    "placeholders": {
+      "site": {
+        "type": "String"
+      }
+    }
+  }
 }

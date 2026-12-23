@@ -90,7 +90,7 @@ class _AssignStaffSheetState extends ConsumerState<_AssignStaffSheet> with Submi
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (widget.staff == null) ...[
-            _StaffField(selected: _staff, onChanged: (staff) => setState(() => _staff = staff)),
+            _StaffField(siteId: fixedSite!.id, selected: _staff, onChanged: (staff) => setState(() => _staff = staff)),
             const SizedBox(height: AppSpacing.md),
           ],
           if (fixedSite == null) ...[
@@ -166,10 +166,12 @@ class _AssignStaffSheetState extends ConsumerState<_AssignStaffSheet> with Submi
   }
 }
 
-/// Picks an active staff member who isn't on any site yet.
+/// Picks an active staff member who isn't on [siteId] yet: those on no site
+/// first, then those working on other sites.
 class _StaffField extends ConsumerWidget {
-  const _StaffField({required this.selected, required this.onChanged});
+  const _StaffField({required this.siteId, required this.selected, required this.onChanged});
 
+  final String siteId;
   final IdName? selected;
   final ValueChanged<IdName?> onChanged;
 
@@ -177,8 +179,8 @@ class _StaffField extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     return AsyncValueView(
-      value: ref.watch(unassignedStaffProvider),
-      onRetry: () => ref.invalidate(unassignedStaffProvider),
+      value: ref.watch(assignableStaffProvider(siteId)),
+      onRetry: () => ref.invalidate(assignableStaffProvider(siteId)),
       data: (people) {
         if (people.isEmpty) return InlineMessage(message: l10n.assignNoUnassignedStaff, tone: StatusTone.info);
         return DropdownButtonFormField<String>(
@@ -187,7 +189,13 @@ class _StaffField extends ConsumerWidget {
           decoration: InputDecoration(labelText: l10n.fieldStaffMember),
           items: [
             for (final person in people)
-              DropdownMenuItem(value: person.id, child: Text('${person.name} · ${person.employeeCode}')),
+              DropdownMenuItem(
+                value: person.id,
+                child: Text(
+                  [person.name, person.employeeCode, ...person.assignments.map((a) => a.site.name)].join(' · '),
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
           ],
           validator: (value) => value == null ? l10n.validationRequired : null,
           onChanged: (id) {

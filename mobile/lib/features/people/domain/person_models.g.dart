@@ -24,6 +24,11 @@ _PersonSummary _$PersonSummaryFromJson(Map<String, dynamic> json) => _PersonSumm
   assignment: json['assignment'] == null
       ? null
       : StaffAssignmentInfo.fromJson(json['assignment'] as Map<String, dynamic>),
+  assignments:
+      (json['assignments'] as List<dynamic>?)
+          ?.map((e) => StaffAssignmentInfo.fromJson(e as Map<String, dynamic>))
+          .toList() ??
+      const <StaffAssignmentInfo>[],
   godowns:
       (json['godowns'] as List<dynamic>?)?.map((e) => IdName.fromJson(e as Map<String, dynamic>)).toList() ??
       const <IdName>[],
@@ -43,6 +48,7 @@ Map<String, dynamic> _$PersonSummaryToJson(_PersonSummary instance) => <String, 
   'sites': instance.sites,
   'staffCount': instance.staffCount,
   'assignment': instance.assignment,
+  'assignments': instance.assignments,
   'godowns': instance.godowns,
 };
 
@@ -122,6 +128,11 @@ _PersonDetail _$PersonDetailFromJson(Map<String, dynamic> json) => _PersonDetail
   assignment: json['assignment'] == null
       ? null
       : StaffAssignmentInfo.fromJson(json['assignment'] as Map<String, dynamic>),
+  assignments:
+      (json['assignments'] as List<dynamic>?)
+          ?.map((e) => StaffAssignmentInfo.fromJson(e as Map<String, dynamic>))
+          .toList() ??
+      const <StaffAssignmentInfo>[],
   mustChangePassword: json['mustChangePassword'] as bool,
   supervisedStaff:
       (json['supervisedStaff'] as List<dynamic>?)
@@ -148,6 +159,7 @@ Map<String, dynamic> _$PersonDetailToJson(_PersonDetail instance) => <String, dy
   'sites': instance.sites,
   'staffCount': instance.staffCount,
   'assignment': instance.assignment,
+  'assignments': instance.assignments,
   'mustChangePassword': instance.mustChangePassword,
   'supervisedStaff': instance.supervisedStaff,
   'vehicle': instance.vehicle,

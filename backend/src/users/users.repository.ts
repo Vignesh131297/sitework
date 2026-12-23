@@ -90,13 +90,14 @@ export class UsersRepository {
         designation: true,
         joiningDate: true,
         mustChangePassword: true,
-        staffAssignment: {
+        staffAssignments: {
           select: {
             site: {
               select: { id: true, code: true, name: true, address: true },
             },
             engineer: { select: { id: true, name: true, phone: true } },
           },
+          orderBy: [{ assignedAt: 'asc' }, { siteId: 'asc' }],
         },
         engineerAssignments: {
           select: { site: { select: { id: true, code: true, name: true } } },

@@ -39,6 +39,9 @@ abstract class StaffDay with _$StaffDay {
     required IdName engineer,
     BoardAttendance? attendance,
 
+    /// Checked in at another of their sites today.
+    IdName? elsewhere,
+
     /// The late threshold has passed without a check-in.
     required bool notCheckedIn,
     required List<DaySlot> slots,

@@ -576,7 +576,8 @@ as DateTime?,
 /// @nodoc
 mixin _$StaffDay {
 
- BoardStaff get staff; IdName get site; IdName get engineer; BoardAttendance? get attendance;/// The late threshold has passed without a check-in.
+ BoardStaff get staff; IdName get site; IdName get engineer; BoardAttendance? get attendance;/// Checked in at another of their sites today.
+ IdName? get elsewhere;/// The late threshold has passed without a check-in.
  bool get notCheckedIn; List<DaySlot> get slots;
 /// Create a copy of StaffDay
 /// with the given fields replaced by the non-null parameter values.
@@ -591,20 +592,20 @@ $StaffDayCopyWith<StaffDay> get copyWith => _$StaffDayCopyWithImpl<StaffDay>(thi
 @override
 bool operator ==(Object other) {
   final _this = this as StaffDay;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is StaffDay&&(identical(other.staff, _this.staff) || other.staff == _this.staff)&&(identical(other.site, _this.site) || other.site == _this.site)&&(identical(other.engineer, _this.engineer) || other.engineer == _this.engineer)&&(identical(other.attendance, _this.attendance) || other.attendance == _this.attendance)&&(identical(other.notCheckedIn, _this.notCheckedIn) || other.notCheckedIn == _this.notCheckedIn)&&const DeepCollectionEquality().equals(other.slots, _this.slots));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is StaffDay&&(identical(other.staff, _this.staff) || other.staff == _this.staff)&&(identical(other.site, _this.site) || other.site == _this.site)&&(identical(other.engineer, _this.engineer) || other.engineer == _this.engineer)&&(identical(other.attendance, _this.attendance) || other.attendance == _this.attendance)&&(identical(other.elsewhere, _this.elsewhere) || other.elsewhere == _this.elsewhere)&&(identical(other.notCheckedIn, _this.notCheckedIn) || other.notCheckedIn == _this.notCheckedIn)&&const DeepCollectionEquality().equals(other.slots, _this.slots));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as StaffDay;
-  return Object.hash(runtimeType,_this.staff,_this.site,_this.engineer,_this.attendance,_this.notCheckedIn,const DeepCollectionEquality().hash(_this.slots));
+  return Object.hash(runtimeType,_this.staff,_this.site,_this.engineer,_this.attendance,_this.elsewhere,_this.notCheckedIn,const DeepCollectionEquality().hash(_this.slots));
 }
 
 @override
 String toString() {
   final _this = this as StaffDay;
-  return 'StaffDay(staff: ${_this.staff}, site: ${_this.site}, engineer: ${_this.engineer}, attendance: ${_this.attendance}, notCheckedIn: ${_this.notCheckedIn}, slots: ${_this.slots})';
+  return 'StaffDay(staff: ${_this.staff}, site: ${_this.site}, engineer: ${_this.engineer}, attendance: ${_this.attendance}, elsewhere: ${_this.elsewhere}, notCheckedIn: ${_this.notCheckedIn}, slots: ${_this.slots})';
 }
 
 
@@ -615,11 +616,11 @@ abstract mixin class $StaffDayCopyWith<$Res>  {
   factory $StaffDayCopyWith(StaffDay value, $Res Function(StaffDay) _then) = _$StaffDayCopyWithImpl;
 @useResult
 $Res call({
- BoardStaff staff, IdName site, IdName engineer, BoardAttendance? attendance, bool notCheckedIn, List<DaySlot> slots
+ BoardStaff staff, IdName site, IdName engineer, BoardAttendance? attendance, IdName? elsewhere, bool notCheckedIn, List<DaySlot> slots
 });
 
 
-$BoardStaffCopyWith<$Res> get staff;$IdNameCopyWith<$Res> get site;$IdNameCopyWith<$Res> get engineer;$BoardAttendanceCopyWith<$Res>? get attendance;
+$BoardStaffCopyWith<$Res> get staff;$IdNameCopyWith<$Res> get site;$IdNameCopyWith<$Res> get engineer;$BoardAttendanceCopyWith<$Res>? get attendance;$IdNameCopyWith<$Res>? get elsewhere;
 
 }
 /// @nodoc
@@ -632,13 +633,14 @@ class _$StaffDayCopyWithImpl<$Res>
 
 /// Create a copy of StaffDay
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? staff = null,Object? site = null,Object? engineer = null,Object? attendance = freezed,Object? notCheckedIn = null,Object? slots = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? staff = null,Object? site = null,Object? engineer = null,Object? attendance = freezed,Object? elsewhere = freezed,Object? notCheckedIn = null,Object? slots = null,}) {
   return _then(StaffDay(
 staff: null == staff ? _self.staff : staff // ignore: cast_nullable_to_non_nullable
 as BoardStaff,site: null == site ? _self.site : site // ignore: cast_nullable_to_non_nullable
 as IdName,engineer: null == engineer ? _self.engineer : engineer // ignore: cast_nullable_to_non_nullable
 as IdName,attendance: freezed == attendance ? _self.attendance : attendance // ignore: cast_nullable_to_non_nullable
-as BoardAttendance?,notCheckedIn: null == notCheckedIn ? _self.notCheckedIn : notCheckedIn // ignore: cast_nullable_to_non_nullable
+as BoardAttendance?,elsewhere: freezed == elsewhere ? _self.elsewhere : elsewhere // ignore: cast_nullable_to_non_nullable
+as IdName?,notCheckedIn: null == notCheckedIn ? _self.notCheckedIn : notCheckedIn // ignore: cast_nullable_to_non_nullable
 as bool,slots: null == slots ? _self.slots : slots // ignore: cast_nullable_to_non_nullable
 as List<DaySlot>,
   ));
@@ -681,6 +683,18 @@ $BoardAttendanceCopyWith<$Res>? get attendance {
 
   return $BoardAttendanceCopyWith<$Res>(_self.attendance!, (value) {
     return _then(_self.copyWith(attendance: value));
+  });
+}/// Create a copy of StaffDay
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$IdNameCopyWith<$Res>? get elsewhere {
+    if (_self.elsewhere == null) {
+    return null;
+  }
+
+  return $IdNameCopyWith<$Res>(_self.elsewhere!, (value) {
+    return _then(_self.copyWith(elsewhere: value));
   });
 }
 }
@@ -764,10 +778,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( BoardStaff staff,  IdName site,  IdName engineer,  BoardAttendance? attendance,  bool notCheckedIn,  List<DaySlot> slots)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( BoardStaff staff,  IdName site,  IdName engineer,  BoardAttendance? attendance,  IdName? elsewhere,  bool notCheckedIn,  List<DaySlot> slots)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _StaffDay() when $default != null:
-return $default(_that.staff,_that.site,_that.engineer,_that.attendance,_that.notCheckedIn,_that.slots);case _:
+return $default(_that.staff,_that.site,_that.engineer,_that.attendance,_that.elsewhere,_that.notCheckedIn,_that.slots);case _:
   return orElse();
 
 }
@@ -785,10 +799,10 @@ return $default(_that.staff,_that.site,_that.engineer,_that.attendance,_that.not
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( BoardStaff staff,  IdName site,  IdName engineer,  BoardAttendance? attendance,  bool notCheckedIn,  List<DaySlot> slots)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( BoardStaff staff,  IdName site,  IdName engineer,  BoardAttendance? attendance,  IdName? elsewhere,  bool notCheckedIn,  List<DaySlot> slots)  $default,) {final _that = this;
 switch (_that) {
 case _StaffDay():
-return $default(_that.staff,_that.site,_that.engineer,_that.attendance,_that.notCheckedIn,_that.slots);case _:
+return $default(_that.staff,_that.site,_that.engineer,_that.attendance,_that.elsewhere,_that.notCheckedIn,_that.slots);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -805,10 +819,10 @@ return $default(_that.staff,_that.site,_that.engineer,_that.attendance,_that.not
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( BoardStaff staff,  IdName site,  IdName engineer,  BoardAttendance? attendance,  bool notCheckedIn,  List<DaySlot> slots)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( BoardStaff staff,  IdName site,  IdName engineer,  BoardAttendance? attendance,  IdName? elsewhere,  bool notCheckedIn,  List<DaySlot> slots)?  $default,) {final _that = this;
 switch (_that) {
 case _StaffDay() when $default != null:
-return $default(_that.staff,_that.site,_that.engineer,_that.attendance,_that.notCheckedIn,_that.slots);case _:
+return $default(_that.staff,_that.site,_that.engineer,_that.attendance,_that.elsewhere,_that.notCheckedIn,_that.slots);case _:
   return null;
 
 }
@@ -820,13 +834,15 @@ return $default(_that.staff,_that.site,_that.engineer,_that.attendance,_that.not
 @JsonSerializable()
 
 class _StaffDay implements StaffDay {
-  const _StaffDay({required this.staff, required this.site, required this.engineer, this.attendance, required this.notCheckedIn, required  List<DaySlot> slots}): _slots = slots;
+  const _StaffDay({required this.staff, required this.site, required this.engineer, this.attendance, this.elsewhere, required this.notCheckedIn, required  List<DaySlot> slots}): _slots = slots;
   factory _StaffDay.fromJson(Map<String, dynamic> json) => _$StaffDayFromJson(json);
 
 @override final  BoardStaff staff;
 @override final  IdName site;
 @override final  IdName engineer;
 @override final  BoardAttendance? attendance;
+/// Checked in at another of their sites today.
+@override final  IdName? elsewhere;
 /// The late threshold has passed without a check-in.
 @override final  bool notCheckedIn;
  final  List<DaySlot> _slots;
@@ -850,18 +866,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _StaffDay&&(identical(other.staff, staff) || other.staff == staff)&&(identical(other.site, site) || other.site == site)&&(identical(other.engineer, engineer) || other.engineer == engineer)&&(identical(other.attendance, attendance) || other.attendance == attendance)&&(identical(other.notCheckedIn, notCheckedIn) || other.notCheckedIn == notCheckedIn)&&const DeepCollectionEquality().equals(other.slots, _slots));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _StaffDay&&(identical(other.staff, staff) || other.staff == staff)&&(identical(other.site, site) || other.site == site)&&(identical(other.engineer, engineer) || other.engineer == engineer)&&(identical(other.attendance, attendance) || other.attendance == attendance)&&(identical(other.elsewhere, elsewhere) || other.elsewhere == elsewhere)&&(identical(other.notCheckedIn, notCheckedIn) || other.notCheckedIn == notCheckedIn)&&const DeepCollectionEquality().equals(other.slots, _slots));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,staff,site,engineer,attendance,notCheckedIn,const DeepCollectionEquality().hash(_slots));
+    return Object.hash(runtimeType,staff,site,engineer,attendance,elsewhere,notCheckedIn,const DeepCollectionEquality().hash(_slots));
 }
 
 @override
 String toString() {
-    return 'StaffDay(staff: $staff, site: $site, engineer: $engineer, attendance: $attendance, notCheckedIn: $notCheckedIn, slots: $slots)';
+    return 'StaffDay(staff: $staff, site: $site, engineer: $engineer, attendance: $attendance, elsewhere: $elsewhere, notCheckedIn: $notCheckedIn, slots: $slots)';
 }
 
 
@@ -872,11 +888,11 @@ abstract mixin class _$StaffDayCopyWith<$Res> implements $StaffDayCopyWith<$Res>
   factory _$StaffDayCopyWith(_StaffDay value, $Res Function(_StaffDay) _then) = __$StaffDayCopyWithImpl;
 @override @useResult
 $Res call({
- BoardStaff staff, IdName site, IdName engineer, BoardAttendance? attendance, bool notCheckedIn, List<DaySlot> slots
+ BoardStaff staff, IdName site, IdName engineer, BoardAttendance? attendance, IdName? elsewhere, bool notCheckedIn, List<DaySlot> slots
 });
 
 
-@override $BoardStaffCopyWith<$Res> get staff;@override $IdNameCopyWith<$Res> get site;@override $IdNameCopyWith<$Res> get engineer;@override $BoardAttendanceCopyWith<$Res>? get attendance;
+@override $BoardStaffCopyWith<$Res> get staff;@override $IdNameCopyWith<$Res> get site;@override $IdNameCopyWith<$Res> get engineer;@override $BoardAttendanceCopyWith<$Res>? get attendance;@override $IdNameCopyWith<$Res>? get elsewhere;
 
 }
 /// @nodoc
@@ -889,13 +905,14 @@ class __$StaffDayCopyWithImpl<$Res>
 
 /// Create a copy of StaffDay
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? staff = null,Object? site = null,Object? engineer = null,Object? attendance = freezed,Object? notCheckedIn = null,Object? slots = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? staff = null,Object? site = null,Object? engineer = null,Object? attendance = freezed,Object? elsewhere = freezed,Object? notCheckedIn = null,Object? slots = null,}) {
   return _then(_StaffDay(
 staff: null == staff ? _self.staff : staff // ignore: cast_nullable_to_non_nullable
 as BoardStaff,site: null == site ? _self.site : site // ignore: cast_nullable_to_non_nullable
 as IdName,engineer: null == engineer ? _self.engineer : engineer // ignore: cast_nullable_to_non_nullable
 as IdName,attendance: freezed == attendance ? _self.attendance : attendance // ignore: cast_nullable_to_non_nullable
-as BoardAttendance?,notCheckedIn: null == notCheckedIn ? _self.notCheckedIn : notCheckedIn // ignore: cast_nullable_to_non_nullable
+as BoardAttendance?,elsewhere: freezed == elsewhere ? _self.elsewhere : elsewhere // ignore: cast_nullable_to_non_nullable
+as IdName?,notCheckedIn: null == notCheckedIn ? _self.notCheckedIn : notCheckedIn // ignore: cast_nullable_to_non_nullable
 as bool,slots: null == slots ? _self._slots : slots // ignore: cast_nullable_to_non_nullable
 as List<DaySlot>,
   ));
@@ -939,6 +956,18 @@ $BoardAttendanceCopyWith<$Res>? get attendance {
 
   return $BoardAttendanceCopyWith<$Res>(_self.attendance!, (value) {
     return _then(_self.copyWith(attendance: value));
+  });
+}/// Create a copy of StaffDay
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$IdNameCopyWith<$Res>? get elsewhere {
+    if (_self.elsewhere == null) {
+    return null;
+  }
+
+  return $IdNameCopyWith<$Res>(_self.elsewhere!, (value) {
+    return _then(_self.copyWith(elsewhere: value));
   });
 }
 }

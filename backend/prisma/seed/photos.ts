@@ -10,6 +10,8 @@ const SLOT_COLOR: Record<TimeSlot, string> = {
   MORNING: '#b8860b',
   AFTERNOON: '#3f6e9e',
   EVENING: '#6b4a8f',
+  CHECK_IN: '#2e7d5b',
+  CHECK_OUT: '#8a5a2b',
 };
 
 const escapeXml = (text: string) =>

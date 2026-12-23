@@ -6,7 +6,12 @@ import sharp from 'sharp';
 import { AttendanceService } from '../src/attendance/attendance.service.js';
 import { ImageCleanupService } from '../src/staff-updates/image-cleanup.service.js';
 import { MissedUpdatesService } from '../src/staff-updates/missed-updates.service.js';
-import { createSite, createUser, resetDatabase } from './support/fixtures.js';
+import {
+  createSite,
+  createUser,
+  resetDatabase,
+  useTimedSlots,
+} from './support/fixtures.js';
 import { createTestApp, signInAs, type TestApp } from './support/test-app.js';
 
 // Monday 5 Oct 2026, India Standard Time. Windows: 10-12, 13-15, 16-19 (+15 min grace).
@@ -40,7 +45,7 @@ describe('Field work: attendance, staff updates, photos (e2e)', () => {
   let site: { id: string };
 
   beforeEach(async () => {
-    await resetDatabase(t.prisma);
+    await resetDatabase(t.prisma, t.app);
     await rm(resolve('.test-storage'), { recursive: true, force: true });
     t.clock.reset();
     admin = await createUser(t.prisma, { role: 'ADMIN', name: 'Admin' });
@@ -246,7 +251,221 @@ describe('Field work: attendance, staff updates, photos (e2e)', () => {
     });
   });
 
+  describe('check-in and check-out photos (the default)', () => {
+    const shot = (slot: string, time: string, date = DAY) => ({
+      slot,
+      description: undefined,
+      capturedAt: ist(time, date).toISOString(),
+    });
+
+    it('takes a photo when they check in and check out, with no timed slots', async () => {
+      const raviAuth = await signInAs(t, ravi.phone);
+      at('09:00');
+      // Not before checking in.
+      expect(
+        (await sendUpdate(raviAuth, shot('CHECK_IN', '09:00')).expect(400)).body
+          .code,
+      ).toBe('NOT_CHECKED_IN');
+      await checkIn(raviAuth, '09:05');
+      const checkInPhoto = await sendUpdate(
+        raviAuth,
+        shot('CHECK_IN', '09:04'),
+      ).expect(201);
+      expect(checkInPhoto.body.data).toMatchObject({
+        slot: 'CHECK_IN',
+        workDate: DAY,
+        description: 'Check-in',
+        site: { id: site.id },
+        submittedOffline: false,
+      });
+      expect(
+        (await sendUpdate(raviAuth, shot('CHECK_IN', '09:06')).expect(409)).body
+          .code,
+      ).toBe('UPDATE_ALREADY_SUBMITTED');
+
+      // The old timed slots are gone, and the check-out photo waits for check-out.
+      at('10:30');
+      expect(
+        (await sendUpdate(raviAuth, { slot: 'MORNING' }).expect(400)).body
+          .message,
+      ).toContain('check in and check out');
+      expect(
+        (await sendUpdate(raviAuth, shot('CHECK_OUT', '10:30')).expect(400))
+          .body.message,
+      ).toBe('Check out first, then send the photo.');
+
+      const today = (await as(raviAuth).get('/me/today').expect(200)).body.data;
+      expect(today.rules.photoMode).toBe('CHECK_IN_OUT');
+      expect(
+        today.slots.map((s: { slot: string; state: string }) => [
+          s.slot,
+          s.state,
+        ]),
+      ).toEqual([
+        ['CHECK_IN', 'SUBMITTED'],
+        ['CHECK_OUT', 'UPCOMING'],
+      ]);
+
+      at('18:30');
+      await as(raviAuth).post('/attendance/check-out', ON_SITE).expect(200);
+      await sendUpdate(raviAuth, {
+        ...shot('CHECK_OUT', '18:30'),
+        description: 'Finished the plastering',
+      }).expect(201);
+
+      const board = (
+        await as(await signInAs(t, arun.phone))
+          .get(`/sites/${site.id}/day`)
+          .expect(200)
+      ).body.data;
+      const raviDay = board.staff.find(
+        (s: { staff: { id: string } }) => s.staff.id === ravi.id,
+      );
+      expect(
+        raviDay.slots.map((s: { slot: string; state: string }) => [
+          s.slot,
+          s.state,
+        ]),
+      ).toEqual([
+        ['CHECK_IN', 'SUBMITTED'],
+        ['CHECK_OUT', 'SUBMITTED'],
+      ]);
+      expect(raviDay.attendance).toMatchObject({ status: 'PRESENT' });
+
+      // Nothing is "missed" or reminded in this mode.
+      const missed = t.app.get(MissedUpdatesService);
+      expect(await missed.detect(ist('23:00'))).toBe(0);
+      expect(await missed.remind(ist('11:35'))).toBe(0);
+    });
+
+    it('lets a labourer on several sites pick one, and work past midnight', async () => {
+      const prakash = await createUser(t.prisma, {
+        role: 'ENGINEER',
+        name: 'Prakash',
+      });
+      const villa = await createSite(t.prisma, {
+        name: 'Villa',
+        createdById: admin.id,
+        engineerIds: [prakash.id],
+        staffIds: [ravi.id],
+      });
+      const raviAuth = await signInAs(t, ravi.phone);
+      const today = (await as(raviAuth).get('/me/today').expect(200)).body.data;
+      expect(
+        today.assignments.map((a: { site: { name: string } }) => a.site.name),
+      ).toEqual(['ABC', 'Villa']);
+      expect(
+        (await as(raviAuth).get('/me').expect(200)).body.data,
+      ).toMatchObject({
+        assignments: [{ site: { id: site.id } }, { site: { id: villa.id } }],
+      });
+
+      // Night shift at the Villa.
+      at('20:00');
+      const unclear = await as(raviAuth)
+        .post('/attendance/check-in', ON_SITE)
+        .expect(400);
+      expect(unclear.body).toMatchObject({
+        code: 'VALIDATION_FAILED',
+        details: [{ field: 'siteId' }],
+      });
+      const otherSite = await createSite(t.prisma, { createdById: admin.id });
+      await as(raviAuth)
+        .post('/attendance/check-in', { ...ON_SITE, siteId: otherSite.id })
+        .expect(400);
+      const checkedIn = (
+        await as(raviAuth)
+          .post('/attendance/check-in', { ...ON_SITE, siteId: villa.id })
+          .expect(200)
+      ).body.data;
+      expect(checkedIn).toMatchObject({
+        workDate: DAY,
+        site: { id: villa.id },
+        status: 'LATE',
+      });
+      const photo = await sendUpdate(raviAuth, shot('CHECK_IN', '20:00'));
+      expect(photo.status).toBe(201);
+      expect(photo.body.data.site.id).toBe(villa.id);
+
+      // Both engineers see him; ABC's shows where he is.
+      const abcDay = (
+        await as(await signInAs(t, arun.phone))
+          .get(`/sites/${site.id}/day`)
+          .expect(200)
+      ).body.data.staff.find(
+        (s: { staff: { id: string } }) => s.staff.id === ravi.id,
+      );
+      expect(abcDay).toMatchObject({
+        elsewhere: { id: villa.id, name: 'Villa' },
+        attendance: null,
+        notCheckedIn: false,
+      });
+      expect(
+        abcDay.slots.every(
+          (s: { state: string }) => s.state === 'NOT_EXPECTED',
+        ),
+      ).toBe(true);
+      const villaDay = (
+        await as(await signInAs(t, prakash.phone))
+          .get(`/sites/${villa.id}/day`)
+          .expect(200)
+      ).body.data.staff.find(
+        (s: { staff: { id: string } }) => s.staff.id === ravi.id,
+      );
+      expect(villaDay).toMatchObject({
+        elsewhere: null,
+        attendance: { status: 'LATE' },
+      });
+      expect(villaDay.slots[0]).toMatchObject({
+        slot: 'CHECK_IN',
+        state: 'SUBMITTED',
+      });
+
+      // After midnight he is still on last night's shift.
+      const NEXT = '2026-10-06';
+      at('02:00', NEXT);
+      const night = (await as(raviAuth).get('/me/today').expect(200)).body.data;
+      expect(night).toMatchObject({
+        attendance: { workDate: DAY, checkOutAt: null },
+        assignment: { site: { id: villa.id } },
+      });
+      expect(
+        (
+          await as(raviAuth)
+            .post('/attendance/check-in', { ...ON_SITE, siteId: site.id })
+            .expect(409)
+        ).body.code,
+      ).toBe('ALREADY_CHECKED_IN');
+      at('04:00', NEXT);
+      const out = (
+        await as(raviAuth).post('/attendance/check-out', ON_SITE).expect(200)
+      ).body.data;
+      expect(out).toMatchObject({ workDate: DAY, workedMinutes: 480 });
+      const outPhoto = await sendUpdate(
+        raviAuth,
+        shot('CHECK_OUT', '04:00', NEXT),
+      ).expect(201);
+      expect(outPhoto.body.data).toMatchObject({
+        workDate: DAY,
+        slot: 'CHECK_OUT',
+        site: { id: villa.id },
+      });
+
+      // Next morning, a new day at ABC.
+      at('09:00', NEXT);
+      const morning = (
+        await as(raviAuth)
+          .post('/attendance/check-in', { ...ON_SITE, siteId: site.id })
+          .expect(200)
+      ).body.data;
+      expect(morning).toMatchObject({ workDate: NEXT, site: { id: site.id } });
+    });
+  });
+
   describe('staff updates', () => {
+    // These use the old timed slots.
+    beforeEach(() => useTimedSlots(t));
+
     it('accepts one photo update per slot, judged by the server clock', async () => {
       const raviAuth = await signInAs(t, ravi.phone);
       at('09:30');
@@ -413,6 +632,9 @@ describe('Field work: attendance, staff updates, photos (e2e)', () => {
   });
 
   describe('photo review and deletion', () => {
+    // These use the old timed slots.
+    beforeEach(() => useTimedSlots(t));
+
     async function submitted(): Promise<string> {
       const raviAuth = await signInAs(t, ravi.phone);
       await checkIn(raviAuth);
@@ -521,6 +743,9 @@ describe('Field work: attendance, staff updates, photos (e2e)', () => {
   });
 
   describe('missed updates and reminders', () => {
+    // These use the old timed slots.
+    beforeEach(() => useTimedSlots(t));
+
     it('records each miss once, alerts the engineer and admins once, and clears on a late arrival', async () => {
       const kumar = await createUser(t.prisma, { name: 'Kumar' });
       const absent = await createUser(t.prisma, { name: 'Absent' });
@@ -566,6 +791,9 @@ describe('Field work: attendance, staff updates, photos (e2e)', () => {
   });
 
   describe('notifications', () => {
+    // These use the old timed slots.
+    beforeEach(() => useTimedSlots(t));
+
     it('lists, counts and marks only the caller’s own notifications', async () => {
       const raviAuth = await signInAs(t, ravi.phone);
       await checkIn(raviAuth);

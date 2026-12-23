@@ -26,6 +26,12 @@ export const settingsSchemas = {
     workingDays: z.array(z.number().int().min(1).max(7)).min(1),
   }),
   updates: z.object({
+    /**
+     * CHECK_IN_OUT: a photo when a labourer checks in and when they check out, with
+     * no timed windows (they may work all day or at night). SLOTS: three photo
+     * updates a day inside the windows below, with reminders and missed alerts.
+     */
+    photoMode: z.enum(['CHECK_IN_OUT', 'SLOTS']),
     slots: z
       .array(slotWindow)
       .length(3)
@@ -94,6 +100,7 @@ export const DEFAULT_SETTINGS: Settings = {
     workingDays: [1, 2, 3, 4, 5, 6],
   },
   updates: {
+    photoMode: 'CHECK_IN_OUT',
     slots: [
       { slot: 'MORNING', start: '10:00', end: '12:00' },
       { slot: 'AFTERNOON', start: '13:00', end: '15:00' },

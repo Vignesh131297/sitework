@@ -155,9 +155,12 @@ Future<void> removeLocalStaff(
 /// Present, half day or absent for local labour on [date]; the chosen one is
 /// what is recorded now. Tapping another changes the day.
 class LocalAttendanceButtons extends ConsumerStatefulWidget {
-  const LocalAttendanceButtons({super.key, required this.staffId, required this.date, this.current});
+  const LocalAttendanceButtons({super.key, required this.staffId, required this.date, this.current, this.siteId});
 
   final String staffId;
+
+  /// The site whose board this is (someone can be on several).
+  final String? siteId;
 
   /// YYYY-MM-DD
   final String date;
@@ -177,7 +180,7 @@ class _LocalAttendanceButtonsState extends ConsumerState<LocalAttendanceButtons>
     try {
       await ref
           .read(attendanceRepositoryProvider)
-          .markLocal(staffId: widget.staffId, date: widget.date, status: status);
+          .markLocal(staffId: widget.staffId, date: widget.date, status: status, siteId: widget.siteId);
       if (!mounted) return;
       ref.bump(DataSet.attendance);
       showSnack(context, l10n.attendanceSaved);

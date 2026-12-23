@@ -115,6 +115,13 @@ export class AssignStaffDto {
   engineerId: string;
 }
 
+/** Leave siteId out to take them off every site. */
+export class UnassignStaffQueryDto {
+  @IsOptional()
+  @Matches(UUID_PATTERN, { message: 'siteId must be an id' })
+  siteId?: string;
+}
+
 export class PeopleQueryDto extends PageQueryDto {
   @IsOptional()
   @IsIn(['active', 'inactive'])

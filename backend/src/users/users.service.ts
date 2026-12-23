@@ -15,13 +15,17 @@ export interface MeProfile {
   designation: Designation | null;
   joiningDate: string | null;
   mustChangePassword: boolean;
-  /** Staff: their site and responsible engineer. */
-  assignment: {
-    site: { id: string; code: string; name: string; address: string };
-    engineer: { id: string; name: string; phone: string };
-  } | null;
+  /** Staff: the first of their sites (older apps read this). */
+  assignment: MeSite | null;
+  /** Staff: every site they work on, each with its responsible engineer. */
+  assignments: MeSite[];
   /** Engineers: the sites they are assigned to. */
   sites: { id: string; code: string; name: string }[];
+}
+
+export interface MeSite {
+  site: { id: string; code: string; name: string; address: string };
+  engineer: { id: string; name: string; phone: string };
 }
 
 @Injectable()
@@ -47,12 +51,8 @@ export class UsersService {
       designation: user.designation,
       joiningDate: user.joiningDate ? fromDbDate(user.joiningDate) : null,
       mustChangePassword: user.mustChangePassword,
-      assignment: user.staffAssignment
-        ? {
-            site: user.staffAssignment.site,
-            engineer: user.staffAssignment.engineer,
-          }
-        : null,
+      assignment: user.staffAssignments[0] ?? null,
+      assignments: user.staffAssignments,
       sites: user.engineerAssignments.map((assignment) => assignment.site),
     };
   }
